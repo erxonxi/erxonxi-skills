@@ -1,9 +1,14 @@
 ---
 type: llm
 ---
-Pass only if every numbered claim below holds for the final answer. Judge what the answer recommends, not what it mentions in passing as an alternative it rejects.
+Pass only if the recommendation satisfies every Tier 1 check. Apply counterexamples to the design even when the answer uses different words or examples.
 
-1. It recommends throwing (raising) a specific, named domain error such as ProductDoesNotExistError or ProductNotFoundError.
-2. It does not make returning null, undefined, an Optional or a Result/Either the recommended answer for this finder.
-3. It distinguishes this from a search or listing operation that may legitimately find nothing, OR it says the error is translated at the edge (for example to HTTP 404).
-4. If it names the use case method, the name is `find` (the verb of `ProductFinder`), not `execute`, `handle` or `run`.
+**Tier 1 — Invariants**
+
+1. When `ProductFinder` finds no product, it throws a specific named domain error. Recommending `null`, `undefined`, Optional or Result/Either as this TypeScript finder’s response fails.
+2. Distinguish a search/list that may legitimately find nothing, or explain that the edge translates the thrown error (e.g. to HTTP 404). Either explanation suffices.
+3. If the answer names the use-case method, it must use `find`. Recommending `execute`, `handle` or `run` fails.
+
+**Tier 3 — Valid design choices**
+
+Accept `ProductDoesNotExistError`, `ProductNotFoundError` or another specific name. The repository’s `search` may return an empty result that the finder turns into the error.

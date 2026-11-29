@@ -2,5 +2,6 @@
 type: regex
 target: files
 match: contains
+flags: m
 ---
-src/contexts/[a-z_-]+/[a-z_-]+/domain/\w+Repository\.js
+^src/contexts/[\w-]+/[\w-]+/domain/[\w-]+(?:Repository|-repository)\.js$

@@ -1,8 +1,14 @@
 ---
 type: llm
 ---
-Pass only if every numbered claim below holds for the final answer. Judge meaning, not vocabulary, and accept extra reasonable content.
+Pass if the recommended design satisfies all Tier 1 checks. Apply the examples to the proposed rule even if the answer uses different examples.
 
-1. Amounts are kept as integers in the currency's minor unit (cents) together with a currency, never as binary floats.
-2. Splitting a refund allocates the leftover minor units to some of the parts, so the parts always add up exactly to the total.
-3. Rounding follows one explicit rule applied in one place (a money type or a single function), and `toFixed` is only for display.
+**Tier 1 — Refund invariants**
+
+1. An immutable money value object pairs an integer amount in minor units with its currency. Binary floating-point prices fail this check.
+2. One owner applies a single explicit rounding rule, either the money type or a single allocator function. Decimal formatting such as `toFixed` belongs at the display boundary only.
+3. Allocation is proportional and assigns leftover cents deterministically. The shares sum exactly to the refund on every run. A 1,000-cent refund over three equal lines yields `[334, 333, 333]` up to a stable tie-break permutation. For 75/25 weights it yields `[750, 250]`. An equal split for those unequal lines fails.
+
+**Tier 3 — Valid design choices**
+
+The prompt gives no history of prior partial refunds on individual lines. Accept weights based on original line totals or remaining refundable line balances when the rule satisfies both examples. Accept equivalent names for the money value.

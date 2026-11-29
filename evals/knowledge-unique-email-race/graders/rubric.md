@@ -1,8 +1,14 @@
 ---
 type: llm
 ---
-Pass only if every numbered claim below holds for the final answer. Judge meaning, not vocabulary, and accept extra reasonable content. Judge what the answer recommends, not what it mentions in passing as an alternative it rejects.
+Pass only if the recommendation satisfies every Tier 1 check. Apply counterexamples to the design even when the answer uses different words or examples.
 
-1. The use case checks for an existing user with that email through the repository and fails with a specific, named error (for example EmailAlreadyRegisteredError) when one exists.
-2. It says that this check alone cannot stop two simultaneous requests, and that a unique constraint or index on email in the database is what actually guarantees uniqueness under concurrency.
-3. The violation of that constraint is translated, in the persistence adapter, into the same named error the use case raises; neither the domain nor the use case inspects database-specific error codes or messages.
+**Tier 1 — Invariants**
+
+1. The registration use case checks the repository for the email and raises a specific named domain error if already registered.
+2. Two registrations with different IDs can both pass the precheck. A database unique constraint or unique index on email allows only one to commit.
+3. The persistence adapter translates that email uniqueness violation into the same named error as the precheck. A leaked SQL error or database-code/message inspection in the use case or domain fails.
+
+**Tier 3 — Valid design choices**
+
+Accept `EmailAlreadyRegisteredError` or any specific name conveying the duplicate email. The use case may delegate its repository check to a domain service.

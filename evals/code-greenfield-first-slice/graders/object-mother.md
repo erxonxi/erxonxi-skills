@@ -2,5 +2,6 @@
 type: regex
 target: files
 match: contains
+flags: m
 ---
-tests/\S*Mother\.js
+^tests/(?:[\w-]+/)*[\w-]+(?:Mother|-mother)\.js$

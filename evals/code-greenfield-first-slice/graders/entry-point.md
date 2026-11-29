@@ -2,5 +2,6 @@
 type: regex
 target: files
 match: contains
+flags: m
 ---
-(src|tests)/apps?/\S+\.js
+^(?:apps|src/apps?)/(?:[^/\s]+/)*[\w.-]+\.js$

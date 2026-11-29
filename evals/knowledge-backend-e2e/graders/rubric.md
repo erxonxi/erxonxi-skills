@@ -1,8 +1,14 @@
 ---
 type: llm
 ---
-Pass only if every numbered claim below holds for the final answer. Judge what the answer recommends, not what it mentions in passing as an alternative it rejects.
+Pass only if the recommendation satisfies every Tier 1 check. Apply counterexamples to the design even when the answer uses different words or examples.
 
-1. It says no: end-to-end tests should not be the base of the strategy.
-2. It recommends that the base is unit tests of use cases through their public API with their ports replaced, plus integration tests of each adapter against the real technology (real database).
-3. It keeps HTTP or end-to-end tests few, limited to critical paths.
+**Tier 1 — Invariants**
+
+1. Base the suite on use-case unit tests plus adapter integration tests. Exercise the use cases through their public API with real domain collaborators and replaced ports. Making full HTTP tests the base fails.
+2. Integration-test each adapter against its real technology. A mocked database driver cannot prove the Postgres adapter works.
+3. Keep a few HTTP acceptance tests for key user goals through the full wiring. Requiring a separate acceptance test for every endpoint fails.
+
+**Tier 3 — Valid design choices**
+
+Accept intent-named mocks, a mock helper with equivalent vocabulary, or working in-memory port doubles for use-case tests. A full-wiring HTTP test may be called acceptance or end-to-end.

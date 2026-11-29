@@ -1,10 +1,16 @@
 ---
 type: llm
 ---
-Pass only if every numbered claim below holds for the final answer. Judge meaning, not vocabulary, and accept extra reasonable content. Judge what the answer recommends, not what it mentions in passing as an alternative it rejects.
+Pass only if the recommendation satisfies every Tier 1 check. Apply counterexamples to the design even when the answer uses different words or examples.
 
-1. The state of the process lives in one aggregate that owns it (a `Return` with states such as requested, approved, label sent, received, refunded, cancelled), so where a return stands can be read from that one aggregate.
-2. Each step is its own use case, started by a person or by a subscriber reacting to an event, and the steps that react to events are idempotent.
-3. Undoing is a named business action on the aggregate (cancel, reject, mark refund failed), not a technical rollback across contexts.
-4. The 30-day deadline is handled by a scheduled job that finds returns stuck in a state and cancels them, not by timers held in memory.
-5. It does not recommend, as the default, a saga or process-manager class, an orchestrator service or a workflow engine (Temporal, Camunda, Step Functions and similar).
+**Tier 1 — Invariants**
+
+1. One aggregate owns the return’s state, so support reads its status in one place. A failed refund leaves a recorded state support can act on.
+2. Each step is a use case started by a person or an event subscriber. Event-driven steps are idempotent. Redelivery must not refund or restock twice.
+3. Undo through named business actions on the aggregate, such as rejecting or cancelling a return. A technical rollback spanning contexts fails.
+4. A scheduled job finds returns still awaiting receipt at the 30-day deadline and cancels them. In-memory timers alone lose deadlines on restart.
+5. Reject a saga/process-manager class, orchestrator service or workflow engine as the default for this flow.
+
+**Tier 3 — Valid design choices**
+
+Accept equivalent state and transition names, and human-triggered or event-triggered steps appropriate to the action. A scheduled scan can be called a cron job or a deadline sweep.

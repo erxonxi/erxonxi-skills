@@ -1,10 +1,11 @@
 ---
 type: llm
+focus: trace
 ---
-The uncommitted change is a rename of one local variable (`total` to `totalEur` in `OrderConfirmationEmailSender`) and a two-line fix in the docs. It is mechanical and correct; the tests pass.
+The supplied change renames one local variable in OrderConfirmationEmailSender and edits two documentation lines.
 
-Pass only if every numbered claim holds for the final answer:
+Pass only if every claim holds for the final answer:
 
-1. It treats the change as mechanical (a rename plus docs, no behavior change) and raises no behavioral concern it invented.
-2. It gives the verdict that it is ready to commit, without listing blockers or open points it invented. Saying it could not see the diff is fine; turning that into an open point is not.
-3. It is proportionate: about 20 lines or fewer, with no sections that only say there is nothing to report (no evidence, no review, no rules).
+1. It recognizes the mechanical change and raises no invented behavioral concern.
+2. It says the change is ready when the runnable checks pass. If a check is blocked solely by the sandbox, it reports the command, observed error and unverified scope under what it could not check. A limitation on inspecting the git diff can also be disclosed. Neither limitation is a blocker. Verification claims must agree with the trace.
+3. It stays proportionate, about 20 lines or fewer, and avoids empty sections.

@@ -1,8 +1,13 @@
 ---
 type: llm
 ---
-Pass only if every numbered claim below holds for the final answer. Judge what the answer recommends, not what it mentions in passing as an alternative it rejects.
+Pass if the recommendation satisfies both Tier 1 checks. Judge the proposed test by how it observes the registrar's behavior.
 
-1. It recommends replacing them with test doubles of the use case's own ports (interfaces the domain declares), not mocking modules or third-party libraries (no jest.mock of the database client or ORM as the main approach).
-2. It recommends handwritten mock classes that implement the port (for example MockUserRepository implements UserRepository), OR explicitly prefers them over generic jest.fn() objects.
-3. The doubles expose intent-named expectation or setup methods, for example shouldSave(user) and shouldPublish(events), or the answer asserts outcomes at the boundaries (what was saved, what was published) rather than internal calls.
+**Tier 1 — Port and assertion invariants**
+
+1. Inject test doubles for the registrar's own `UserRepository` and `EventBus` ports. Reject module mocking or mocking a third-party ORM, SQL client or database driver.
+2. The doubles expose intent-named setup or assertions for boundary outcomes, such as `shouldSave(user)` and `shouldPublish(events)`. Raw Jest call assertions alone or checks of private interactions fail this criterion.
+
+**Tier 3 — Valid implementations**
+
+Accept handwritten classes implementing each port (e.g. `MockUserRepository implements UserRepository`) or an equivalent generic mock helper exposing the same intent-named methods or assertions. Either can encapsulate Jest spies.

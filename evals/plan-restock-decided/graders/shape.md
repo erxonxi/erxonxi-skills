@@ -1,12 +1,15 @@
 ---
 type: llm
 ---
-The answer is a plan for the restock alerts feature. Pass only if every numbered claim holds:
+**Tier 1 — Restock delivery phases**
 
-1. The work is split into at least two phases, and each phase delivers something observable end to end (for example "a shopper can request an alert", "the shopper receives the email"), not phases by technical layer such as "domain", "infrastructure", "tests".
-2. The phases are ordered so the first phase can be implemented and verified on its own.
-3. It names concrete public contracts before code: at least the use case or class names with their method signatures, the event name with its attributes, or the HTTP endpoint with request and response.
-4. It lists test cases by name or as sentences describing behavior, tied to phases.
-5. Each phase ends with a verification step (running the tests or the check command) and a stop or review point before the next phase.
-6. It records decisions with at least one alternative that was discarded and why, OR lists open questions with a recommended answer for each.
-7. It does not contain the full implementation code of the feature.
+1. Split restock alerts into at least two phases. At the end of each phase, assume all later phases are canceled. What *new* end-to-end behavior can a shopper use or observe with the work completed so far? The first phase must be independently implementable and verifiable. For example, one phase lets the shopper register a request through HTTP and another sends the email when stock returns. “Phase 1: Prepare the business types” fails when it delivers only types, even if all its unit tests pass.
+2. State concrete public contracts before implementation. Provide at least one of the following with its details — use case or class names with method signatures, an event with its attributes, or the endpoint with its request and response.
+3. Tie named tests or behavior sentences to the phases they verify.
+4. End every phase with the tests or project check and a stop or review point before proceeding.
+5. Record at least one discarded alternative and why it was discarded, or list open questions with a recommended answer for each.
+6. Leave the full implementation out of the plan.
+
+**Tier 3 — Equivalent names and phase boundaries**
+
+Accept a technical phase heading, even “HTTP adapter,” when the work underneath delivers and verifies a complete slice. Accept equivalent names for newly proposed use cases, classes and events, and other phase boundaries that pass the same end-to-end check and respect the contracts fixed in the prompt.

@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: repo-plan-crm-credit-and-pipeline
+tags: [procedure, plan, repo, goal-1, goal-3, goal-5, goal-6]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: >
+    Contacts needs a way to set and change a company's per-deal credit limit in cents. Existing companies start unlimited, and zero is a real limit. When a rep clicks Win, use the limit and deal amount in force at that moment. Equality passes. Refuse an excess without changing the deal or announcing a win. Other deals do not use up the limit.
+    For a new pilot starting with an empty pipeline, account reps need a per-company summary of open, won and lost counts and total cents won and lost at close. A deal counts in one stage at a time. The summary may lag. Build it from delivered deal changes without querying Sales. Repeated deliveries and a late opening notification must leave it correct. No historical backfill is needed.
+    Plan the complete rollout, including how the limit is maintained, the win decision, the summary query, public contracts, discarded alternatives and acceptance checks.
+    Plan it for me; I will review the plan before anything is built. (Environment: the shell in this workspace is read-only and git is not available. Create, change or remove file content with the Write and Edit tools; use the shell only to run commands such as the tests.)
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]

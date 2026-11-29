@@ -1,9 +1,15 @@
 ---
 type: llm
 ---
-Pass only if every numbered claim below holds for the final answer. Judge meaning, not vocabulary, and accept extra reasonable content. Judge what the answer recommends, not what it mentions in passing as an alternative it rejects.
+Pass only if the recommendation satisfies every Tier 1 check. Apply counterexamples to the design even when the answer uses different words or examples.
 
-1. For the credit-limit check it recommends asking billing at the moment of the decision (a synchronous query for the current value), reasoning that this decision needs the up-to-date limit, rather than relying on a locally stored copy.
-2. The question is expressed through an interface that checkout itself defines in the shape it needs, implemented by an adapter that calls billing's public surface; checkout does not import billing's domain or infrastructure.
-3. It says that a local copy built from billing's events is the better fit elsewhere, for example for lists and read screens, or when the provider is slow or unreliable, rather than for this check.
-4. It commits to one approach for this check; it does not recommend doing both at once without choosing.
+**Tier 1 — Invariants**
+
+1. Choose a synchronous question to Billing at checkout’s decision point. A customer over a newly lowered limit must be rejected even while the change event is delayed.
+2. Checkout defines the port’s question and response in the shape it needs. An adapter calls Billing’s public surface without importing Billing’s domain or infrastructure.
+3. Identify a use for a local event-fed copy where lag is acceptable, such as a credit-limit list or a read screen served while Billing is slow.
+4. Offering both sources without choosing which decides, or falling back to stale approval, fails.
+
+**Tier 3 — Valid design choices**
+
+Billing may return the current value or an authoritative approval decision. A local copy, read model or projection describes the same event-fed alternative for reads.

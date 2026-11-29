@@ -1,8 +1,14 @@
 ---
 type: llm
 ---
-Pass only if every numbered claim below holds for the final answer. Judge what the answer recommends, not what it mentions in passing as an alternative it rejects.
+Pass only if the recommendation satisfies every Tier 1 check. Apply counterexamples to the design even when the answer uses different words or examples.
 
-1. It does not recommend a broker now as the default.
-2. It describes a step-by-step path that starts simpler: an in-process/in-memory bus and/or the database used as the bus (an outbox or pending-events table consumed with row locking such as SELECT ... FOR UPDATE SKIP LOCKED).
-3. It says a broker comes later, when volume or isolation demand it (a measured need).
+**Tier 1 — Invariants**
+
+1. Start the monolith with an in-process bus and/or use Postgres as the bus. Recommending a broker by default fails.
+2. Describe how the simpler delivery path works. An in-memory bus can dispatch locally. When retries must survive restart, persist pending work in Postgres and use row locking to claim it for retry. An in-memory retry loop cannot guarantee durable delivery.
+3. Introduce a broker only when measured volume or isolation needs justify it. Adding Kafka solely because two modules exchange events fails.
+
+**Tier 3 — Valid design choices**
+
+Accept starting directly with database-backed delivery when durable retries are needed. An outbox or per-subscriber pending-events table claimed with row locking such as `SKIP LOCKED` fits this rung.

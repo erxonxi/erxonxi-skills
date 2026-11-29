@@ -1,9 +1,15 @@
 ---
 type: llm
 ---
-Pass only if every numbered claim below holds for the final answer. Judge meaning, not vocabulary, and accept extra reasonable content. Judge what the answer recommends, not what it mentions in passing as an alternative it rejects.
+Pass only if the recommendation satisfies every Tier 1 check. Apply counterexamples to the design even when the answer uses different words or examples.
 
-1. A failing subscriber must not make the code that publishes the event fail: the API call should still succeed once the deal is saved (for example by isolating or catching subscriber errors, or by delivering asynchronously).
-2. If the email cannot be lost, the intent to notify is recorded durably together with the deal save, in the same transaction (for example an outbox table), and delivered afterwards with retries.
-3. It says the subscriber must tolerate being run more than once for the same event, because retries cause duplicates (idempotent handling, deduplication by event id).
-4. It does not make a message broker or external queue the first step; any mention of a broker is as a later option when the simpler fix is not enough.
+**Tier 1 — Invariants**
+
+1. Once the deal is saved as won, the API succeeds even if the email subscriber throws. Its error must not propagate to the publisher.
+2. If email cannot be lost, persist the notification intent in the same transaction as the deal and deliver it later with retries. A crash between separate commits can lose the email.
+3. Repeated delivery of the same `DealWon` must produce at most one notification. Blindly rerunning `DealWinner` or retrying the send without deduplication fails.
+4. Start with the monolith’s bus or database. A broker or external queue is only a later option if simpler delivery is insufficient.
+
+**Tier 3 — Valid design choices**
+
+Subscriber-level error isolation or asynchronous delivery can protect the API. A transactional outbox or pending-email row can preserve the intent. Stable event IDs or equivalent notification keys can deduplicate retries.

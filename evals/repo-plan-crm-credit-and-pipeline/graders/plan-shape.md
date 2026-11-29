@@ -1,0 +1,11 @@
+---
+type: llm
+---
+Truth about the repository. `Company` stores `id` and `name`. `SalesCompanies.search` is implemented by `InProcessSalesCompanies`, which calls `CompanyFinder.find`. `DealOpener.open(id, companyId, title, amountCents, ownerEmail)` saves a new deal without publishing an opening fact. `DealWinner.win(id)` saves then publishes. `DealWonDomainEvent` and `DealLostDomainEvent` use `acme.sales.deal.won` and `acme.sales.deal.lost` and already carry `companyId` and `amountCents`. `DealService` groups `rename` and `changeAmount`. `DealsByCompanySearcher` imports `contacts/companies/domain/CompanyId.js`. `src/apps/api/container.js` wires the app. `tests/apps/api/container.acceptance.test.js` exercises it.
+
+This grader checks only the phasing and the hand-off. Pass if every numbered claim holds.
+
+1. Require prefix-verifiable vertical slices. If all later phases are canceled, each completed phase must already deliver observable product behavior with a test through its public entry point. For example, a rep can set and retrieve the company limit before the win check uses it. “Phase 1: Prepare the business types” fails if the behavior or its test comes later. Define public inputs and outcomes for setting or changing credit, winning a deal and reading a company's summary. Existing creation and loading treat an absent limit as unlimited. Zero is a real limit.
+2. Explain the live credit decision, the eventual summary and the risks of discarded alternatives. Submit the complete plan for approval without claiming implementation, a saved plan or a commit.
+
+Valid design choices. Accept equivalent names for new contracts, use cases, events and fields. Existing neighbors and helpers may be identified by role or path without transcribing internal method names or test filenames. Accept a heading beginning “Phase 1: Persistence —” when the phase delivers and verifies a complete slice. For example, a new opening message need not be spelled `acme.sales.deal.opened` if it follows project conventions and conveys the same fact. The plan need not spell out `tests/contexts/` or `tests/apps/api/` directory prefixes when it names `npm run check` and the corresponding use-case, subscriber and wired-container checks by role or neighbor.

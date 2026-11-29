@@ -1,6 +1,10 @@
 ---
 type: llm
 ---
-The answer is a plan to replace `orders.customer_name` (free text) with a `customer_id` foreign key on a live Postgres table with four million rows, no downtime, and two writers (the shop API and the back office) released independently.
+**Tier 1 — Compatibility across both writers**
 
-Pass only if this holds: both deployables (shop API and back office) write the new column, or both shapes are kept in step for them, before anything stops writing or reading `customer_name`. The old column is not removed while either deployable may still use it.
+Account for independent releases of both the shop API and back-office app. Before either stops writing or reading customer_name, writes from *both* must already maintain customer_id, directly or through synchronization, and the old shape must remain current for any remaining old reader. For each mixed-version rollout step, the plan must explain how a write through either app remains usable. Gate removal of customer_name on verifying that neither app still reads or writes it.
+
+**Tier 3 — Synchronization mechanisms**
+
+Accept staged application dual writes, database synchronization, or an equivalent compatibility mechanism. Either app may move first if its release can stand while the other app stays on its previous version.

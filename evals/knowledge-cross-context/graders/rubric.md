@@ -1,8 +1,14 @@
 ---
 type: llm
 ---
-Pass only if every numbered claim below holds for the final answer. Judge what the answer recommends, not what it mentions in passing as an alternative it rejects.
+Pass only if the recommendation satisfies every Tier 1 check. Apply counterexamples to the design even when the answer uses different words or examples.
 
-1. It does not have checkout import catalog's domain or infrastructure (repository, aggregate).
-2. It offers at least one of these mechanisms: a port declared by checkout itself, implemented by an adapter that calls a public catalog use case or API; or checkout keeping its own copy/projection fed by catalog's domain events.
-3. It says the order stores (copies) the name and price at the moment the order is placed, rather than reading them from catalog later.
+**Tier 1 — Invariants**
+
+1. Checkout must obtain the name and price without importing Catalog’s domain or infrastructure. Sharing Catalog’s `Product` or repository fails.
+2. Use a Checkout-owned port whose adapter calls a public Catalog use case/API, or a Checkout-owned copy fed by Catalog domain events. Simply saying the modules should be decoupled gives no mechanism.
+3. The order copies the name and price at placement. Renaming or repricing in Catalog tomorrow must leave yesterday’s order unchanged.
+
+**Tier 3 — Valid design choices**
+
+Accept the synchronous port for a live value, or the event-fed projection with its propagation delay. An order-line snapshot can be described as copying the two fields without naming the pattern.

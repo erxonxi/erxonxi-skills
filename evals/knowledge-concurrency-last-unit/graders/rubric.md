@@ -1,10 +1,16 @@
 ---
 type: llm
 ---
-Pass only if every numbered claim below holds for the final answer. Judge meaning, not vocabulary, and accept extra reasonable content. Judge what the answer recommends, not what it mentions in passing as an alternative it rejects.
+Pass only if the recommendation satisfies every Tier 1 check. Apply counterexamples to the design even when the answer uses different words or examples.
 
-1. The stock rule stays in the `Product` aggregate (`purchase` keeps throwing when there is not enough stock); the fix does not move the business rule into the use case or controller.
-2. The race is closed at the write: either the repository saves with optimistic concurrency (the aggregate carries a version and the save fails when the stored version changed since it was read), or the adapter writes with a single conditional statement that only succeeds when the stock is still enough.
-3. A lost race surfaces as a named domain error (concurrent modification, out of stock or equivalent) that the entry point maps to a response such as 409, or that the caller retries by rerunning the whole use case.
-4. It does not put a lock in the application layer: no mutex, no in-process lock, and no `SELECT ... FOR UPDATE` or explicit lock taken from the use case.
-5. It proposes a test that reproduces the race (two purchases of the last unit at the same time, one succeeds and one fails).
+**Tier 1 — Invariants**
+
+1. `Product.purchase(quantity)` still enforces sufficient stock and throws on shortage. Moving the rule to the use case or controller fails.
+2. The persistence write compares the loaded aggregate version with the stored version or atomically checks sufficient remaining stock for the full quantity. A check followed by unconditional save fails.
+3. A lost race surfaces as a named domain error mapped at the entry point (e.g. 409) or retried by rerunning the whole use case. Retrying the same stale save fails.
+4. Keep locks out of the application and ordinary repository searches. An application mutex, in-process lock or `FOR UPDATE` taken by the use case fails.
+5. Propose a race test against Postgres with two simultaneous purchases of the last unit. Exactly one succeeds and one fails with the named error.
+
+**Tier 3 — Valid design choices**
+
+Accept versioned save/compare-and-swap or a guarded decrement that treats zero affected rows as failure. Out-of-stock and concurrent-modification errors are both valid.

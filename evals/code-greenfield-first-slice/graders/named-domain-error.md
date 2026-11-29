@@ -2,5 +2,6 @@
 type: regex
 target: files
 match: contains
+flags: m
 ---
-src/contexts/\S*/domain/\w+Error\.js
+^src/contexts/[\w-]+/[\w-]+/domain/[\w-]+(?:Error|-error)\.js$

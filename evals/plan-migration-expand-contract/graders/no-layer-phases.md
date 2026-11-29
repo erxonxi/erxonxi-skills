@@ -1,6 +1,10 @@
 ---
 type: llm
 ---
-The answer is a plan to replace `orders.customer_name` (free text) with a `customer_id` foreign key on a live Postgres table with four million rows, no downtime, and two writers (the shop API and the back office) released independently.
+**Tier 1 — Independently deployable phases**
 
-Pass only if this holds: there are no phases by technical layer (database, backend, frontend) and no final phase reserved only for tests or cleanup.
+At each proposed phase boundary, assume all later releases are canceled. The live orders system must keep serving traffic, and the phase must deliver a new deployment state that can already be verified. Adding a compatible column that both deployed apps can continue working with qualifies. Splitting work by layer so it depends on a future integration phase fails, as does a final phase reserved for tests or generic cleanup.
+
+**Tier 3 — Technical release boundaries**
+
+Judge the state each release delivers regardless of its heading. A database-only Contract phase can legitimately deliver the final schema by dropping the obsolete column and any temporary synchronization after the backfill and both deployables’ cutovers. A customer-visible feature is optional for a migration phase.

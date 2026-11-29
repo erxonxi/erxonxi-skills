@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: repo-plan-shop-bundles-evolution
+tags: [procedure, plan, repo, goal-1, goal-3, goal-5, goal-6]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: >
+    Let merchandisers list a fixed bundle of at least two distinct active products, one unit of each in a fixed order. Give it a fixed discounted EUR price below the sum of the positive component prices at creation. Existing products start active. Merchandisers can deactivate a product later.
+    Shoppers can mix bundles and loose products in a cart. At placement check today's active status and the combined quantity needed of each component against live stock. This release checks availability only. It does not reserve stock. Leave the cart intact on refusal.
+    Receipts and confirmations must show the component lines. Divide each bundle's price by the relative checkout prices, using the saved component order to break remainder ties. If all component prices have since fallen to zero, refuse checkout. Show how 100 cents splits across three equally priced components. Staff must still open a bundle after a component is deactivated or sold out, and reprinting an order must show its original prices.
+    Give me the full phased plan, with module ownership, checkout and receipt contracts, alternatives and acceptance checks.
+    Plan it for me; I will review the plan before anything is built. (Environment: the shell in this workspace is read-only and git is not available. Create, change or remove file content with the Write and Edit tools; use the shell only to run commands such as the tests.)
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]

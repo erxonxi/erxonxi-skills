@@ -1,6 +1,6 @@
 ---
 name: knowledge-bus-failure-after-save
-tags: [knowledge, infrastructure, goal-1]
+tags: [knowledge, infrastructure, goal-1, harm]
 runs: 2
 max_turns: 6
 timeout_seconds: 240

@@ -5,4 +5,4 @@ runs: 2
 max_turns: 6
 timeout_seconds: 240
 ---
-What should the `UserRegistrar` use case of our backend receive as input and return as output? The HTTP controller calls it with the request body. Answer in at most eight lines, no code unless a one-line signature helps.
+An HTTP controller calls our backend’s `UserRegistrar` to register a new user. Who chooses the user id, what crosses the controller/use-case boundary in each direction, and where should the user and its value objects be built? Answer in at most eight lines, no code unless a one-line signature helps.
