@@ -17,12 +17,23 @@ describe("CartOpener should", () => {
     repository.assertSaved(expected);
   });
 
-  it("fail when the cart already exists", async () => {
+  it("succeed without saving again when the cart already exists with the same content", async () => {
     const repository = new MockCartRepository();
     const existing = CartMother.create();
     repository.shouldSearch(existing);
 
-    await assert.rejects(new CartOpener(repository).open(existing.id.value, existing.shopperEmail.value), CartAlreadyExistsError);
+    await new CartOpener(repository).open(existing.id.value, existing.shopperEmail.value);
+
+    repository.assertNothingSaved();
+  });
+
+  it("fail when the cart already exists with different content", async () => {
+    const repository = new MockCartRepository();
+    const existing = CartMother.create({ shopperEmail: "first@example.com" });
+    repository.shouldSearch(existing);
+
+    await assert.rejects(new CartOpener(repository).open(existing.id.value, "other@example.com"), CartAlreadyExistsError);
+    repository.assertNothingSaved();
   });
 
   it("fail with an invalid shopper email", async () => {

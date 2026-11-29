@@ -1,10 +1,17 @@
+import { OrderConfirmation } from "../../domain/OrderConfirmation.js";
+
 export class OrderConfirmationEmailSender {
   constructor(emailSender) {
     this.emailSender = emailSender;
   }
 
-  async send(orderId, shopperEmail, totalCents) {
-    const total = (totalCents / 100).toFixed(2);
-    await this.emailSender.send(shopperEmail, `Order ${orderId} confirmed`, `Thank you for your order. Total: ${total} EUR.`);
+  async send(orderId, shopperEmail, totalCents, currency) {
+    const confirmation = OrderConfirmation.forOrder(orderId, shopperEmail, totalCents, currency);
+    const total = confirmation.formattedAmount();
+    await this.emailSender.send(
+      confirmation.recipientAddress(),
+      `Order ${orderId} confirmed`,
+      `Thank you for your order. Total: ${total} EUR.`,
+    );
   }
 }

@@ -16,11 +16,22 @@ describe("CompanyCreator should", () => {
     repository.assertSaved(expected);
   });
 
-  it("fail when the company already exists", async () => {
+  it("be idempotent when creating the same company twice", async () => {
     const repository = new MockCompanyRepository();
     const existing = CompanyMother.create();
     repository.shouldSearch(existing);
 
-    await assert.rejects(new CompanyCreator(repository).create(existing.id.value, existing.name.value), CompanyAlreadyExistsError);
+    await new CompanyCreator(repository).create(existing.id.value, existing.name.value);
+
+    repository.assertNothingSaved();
+  });
+
+  it("fail when creating an existing company id with a different name", async () => {
+    const repository = new MockCompanyRepository();
+    const existing = CompanyMother.create({ name: "Initech" });
+    repository.shouldSearch(existing);
+
+    await assert.rejects(new CompanyCreator(repository).create(existing.id.value, "Hooli"), CompanyAlreadyExistsError);
+    repository.assertNothingSaved();
   });
 });

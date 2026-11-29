@@ -9,7 +9,23 @@ export class DomainEvent {
     this.occurredOn = new Date();
   }
 
+  static fromPrimitives({ eventName, aggregateId, eventId, occurredOn, ...attributes }) {
+    const event = Object.create(this.prototype);
+    event.eventName = eventName;
+    event.aggregateId = aggregateId;
+    event.attributes = attributes;
+    event.eventId = eventId;
+    event.occurredOn = occurredOn instanceof Date ? occurredOn : new Date(occurredOn);
+    return event;
+  }
+
   toPrimitives() {
-    return { eventName: this.eventName, aggregateId: this.aggregateId, ...this.attributes };
+    return {
+      eventName: this.eventName,
+      aggregateId: this.aggregateId,
+      eventId: this.eventId,
+      occurredOn: this.occurredOn.toISOString(),
+      ...this.attributes,
+    };
   }
 }

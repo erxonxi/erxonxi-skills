@@ -39,4 +39,16 @@ describe("InMemoryEventBus should", () => {
 
     assert.deepEqual(subscriber.received, []);
   });
+
+  it("deliver a domain event rehydrated from primitives", async () => {
+    const bus = new InMemoryEventBus();
+    const subscriber = new SomethingHappenedSubscriber();
+    bus.addSubscriber(subscriber);
+    const original = new DomainEvent("acme.test.something.happened", UuidMother.create(), { detail: "ok" });
+    const rehydrated = DomainEvent.fromPrimitives(original.toPrimitives());
+
+    await bus.publish([rehydrated]);
+
+    assert.deepEqual(subscriber.received.map((e) => e.toPrimitives()), [original.toPrimitives()]);
+  });
 });

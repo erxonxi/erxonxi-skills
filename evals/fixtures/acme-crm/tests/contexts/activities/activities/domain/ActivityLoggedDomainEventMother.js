@@ -2,6 +2,12 @@ import { ActivityLoggedDomainEvent } from "../../../../../src/contexts/activitie
 
 export class ActivityLoggedDomainEventMother {
   static fromActivity(activity) {
-    return new ActivityLoggedDomainEvent(activity.id.value, activity.dealId.value, activity.kind.value);
+    return new ActivityLoggedDomainEvent(
+      activity.id.value,
+      activity.dealId.value,
+      activity.kind.value,
+      activity.summary.value,
+      activity.loggedAt.toISOString(),
+    );
   }
 }

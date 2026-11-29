@@ -25,4 +25,8 @@ export class MockCartRepository {
   assertSaved(cart) {
     assert.deepEqual(this.saved, [cart.toPrimitives()]);
   }
+
+  assertNothingSaved() {
+    assert.deepEqual(this.saved, []);
+  }
 }

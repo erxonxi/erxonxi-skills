@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
 
+function comparablePayload(event) {
+  const { eventId: _eventId, occurredOn: _occurredOn, ...payload } = event.toPrimitives();
+  return payload;
+}
+
 export class MockEventBus {
   constructor() {
     this.published = [];
@@ -10,7 +15,7 @@ export class MockEventBus {
   }
 
   assertPublished(expectedEvents) {
-    assert.deepEqual(this.published.map((e) => e.toPrimitives()), expectedEvents.map((e) => e.toPrimitives()));
+    assert.deepEqual(this.published.map(comparablePayload), expectedEvents.map(comparablePayload));
   }
 
   assertNothingPublished() {

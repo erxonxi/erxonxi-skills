@@ -35,8 +35,12 @@ export class Product extends AggregateRoot {
     this.record(new ProductStockChangedDomainEvent(this.id.value, stock));
   }
 
-  isOutOfStock() {
-    return this.stock.value === 0;
+  hasSameContent(other) {
+    return (
+      this.name.value === other.name.value &&
+      this.price.cents === other.price.cents &&
+      this.stock.value === other.stock.value
+    );
   }
 
   toPrimitives() {

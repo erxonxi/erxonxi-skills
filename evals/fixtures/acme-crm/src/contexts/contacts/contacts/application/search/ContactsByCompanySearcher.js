@@ -1,4 +1,4 @@
-import { CompanyId } from "../../../companies/domain/CompanyId.js";
+import { ContactCompanyId } from "../../domain/ContactCompanyId.js";
 
 export class ContactsByCompanySearcher {
   constructor(repository) {
@@ -6,7 +6,7 @@ export class ContactsByCompanySearcher {
   }
 
   async search(companyId, limit = 50) {
-    const contacts = await this.repository.searchByCompany(new CompanyId(companyId));
+    const contacts = await this.repository.searchByCompany(new ContactCompanyId(companyId));
     return contacts.slice(0, limit).map((contact) => contact.toPrimitives());
   }
 }

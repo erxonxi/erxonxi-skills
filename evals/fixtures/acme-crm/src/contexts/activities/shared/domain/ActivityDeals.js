@@ -1,5 +1,5 @@
 /**
- * Port owned by the activities context. Implementations: DealFinderActivityDeals.
+ * Port owned by the activities context. Implementations: InProcessActivityDeals.
  *
  * exists(dealId: ActivityDealId): Promise<boolean>
  */

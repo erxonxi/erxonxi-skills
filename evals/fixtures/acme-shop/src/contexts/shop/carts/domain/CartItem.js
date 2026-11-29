@@ -11,6 +11,14 @@ export class CartItem {
     return new CartItem(new CatalogItemId(itemId), new Quantity(quantity));
   }
 
+  equals(other) {
+    return (
+      other instanceof CartItem &&
+      this.itemId.equals(other.itemId) &&
+      this.quantity.value === other.quantity.value
+    );
+  }
+
   toPrimitives() {
     return { itemId: this.itemId.value, quantity: this.quantity.value };
   }

@@ -4,9 +4,10 @@ import { InMemoryCompanyRepository } from "../../contexts/contacts/companies/inf
 import { CompanyCreator } from "../../contexts/contacts/companies/application/create/CompanyCreator.js";
 import { CompanyFinder } from "../../contexts/contacts/companies/application/find/CompanyFinder.js";
 import { InMemoryContactRepository } from "../../contexts/contacts/contacts/infrastructure/InMemoryContactRepository.js";
+import { InProcessContactCompanies } from "../../contexts/contacts/contacts/infrastructure/InProcessContactCompanies.js";
 import { ContactCreator } from "../../contexts/contacts/contacts/application/create/ContactCreator.js";
 import { ContactsByCompanySearcher } from "../../contexts/contacts/contacts/application/search/ContactsByCompanySearcher.js";
-import { CompanyFinderSalesCompanies } from "../../contexts/sales/shared/infrastructure/CompanyFinderSalesCompanies.js";
+import { InProcessSalesCompanies } from "../../contexts/sales/shared/infrastructure/InProcessSalesCompanies.js";
 import { InMemoryDealRepository } from "../../contexts/sales/deals/infrastructure/InMemoryDealRepository.js";
 import { DealOpener } from "../../contexts/sales/deals/application/open/DealOpener.js";
 import { DealWinner } from "../../contexts/sales/deals/application/win/DealWinner.js";
@@ -14,7 +15,7 @@ import { DealLoser } from "../../contexts/sales/deals/application/lose/DealLoser
 import { DealFinder } from "../../contexts/sales/deals/application/find/DealFinder.js";
 import { DealService } from "../../contexts/sales/deals/application/DealService.js";
 import { DealsByCompanySearcher } from "../../contexts/sales/deals/application/search/DealsByCompanySearcher.js";
-import { DealFinderActivityDeals } from "../../contexts/activities/shared/infrastructure/DealFinderActivityDeals.js";
+import { InProcessActivityDeals } from "../../contexts/activities/shared/infrastructure/InProcessActivityDeals.js";
 import { InMemoryActivityRepository } from "../../contexts/activities/activities/infrastructure/InMemoryActivityRepository.js";
 import { ActivityLogger } from "../../contexts/activities/activities/application/log/ActivityLogger.js";
 import { ActivitiesByDealSearcher } from "../../contexts/activities/activities/application/search/ActivitiesByDealSearcher.js";
@@ -31,14 +32,15 @@ export function buildContainer() {
 
   const companyFinder = new CompanyFinder(companyRepository);
   const dealFinder = new DealFinder(dealRepository);
-  const salesCompanies = new CompanyFinderSalesCompanies(companyFinder);
-  const activityDeals = new DealFinderActivityDeals(dealFinder);
+  const contactCompanies = new InProcessContactCompanies(companyFinder);
+  const salesCompanies = new InProcessSalesCompanies(companyFinder);
+  const activityDeals = new InProcessActivityDeals(dealFinder);
 
   return {
     eventBus,
     companyCreator: new CompanyCreator(companyRepository),
     companyFinder,
-    contactCreator: new ContactCreator(contactRepository, companyRepository),
+    contactCreator: new ContactCreator(contactRepository, contactCompanies),
     contactsByCompanySearcher: new ContactsByCompanySearcher(contactRepository),
     dealOpener: new DealOpener(dealRepository, salesCompanies),
     dealWinner: new DealWinner(dealRepository, eventBus),

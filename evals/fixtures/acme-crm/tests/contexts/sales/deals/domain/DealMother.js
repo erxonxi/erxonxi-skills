@@ -16,7 +16,11 @@ export class DealMother {
     });
   }
 
-  static won() {
-    return DealMother.create({ status: "won" });
+  static won(overrides) {
+    return DealMother.create({ status: "won", ...overrides });
+  }
+
+  static lost(overrides) {
+    return DealMother.create({ status: "lost", lostReason: `reason-${Math.floor(Math.random() * 1000)}`, ...overrides });
   }
 }

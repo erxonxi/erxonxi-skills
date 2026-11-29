@@ -1,19 +1,21 @@
 import { Contact } from "../../domain/Contact.js";
-import { ContactId } from "../../domain/ContactId.js";
 import { ContactAlreadyExistsError } from "../../domain/ContactAlreadyExistsError.js";
-import { CompanyId } from "../../../companies/domain/CompanyId.js";
-import { ExistingCompanyFinder } from "../../../companies/domain/ExistingCompanyFinder.js";
+import { ContactCompanyDoesNotExistError } from "../../domain/ContactCompanyDoesNotExistError.js";
 
 export class ContactCreator {
-  constructor(contactRepository, companyRepository) {
+  constructor(contactRepository, companies) {
     this.contactRepository = contactRepository;
-    this.companyFinder = new ExistingCompanyFinder(companyRepository);
+    this.companies = companies;
   }
 
   async create(id, companyId, name, email) {
     const contact = Contact.create(id, companyId, name, email);
-    await this.companyFinder.find(new CompanyId(companyId));
-    if ((await this.contactRepository.search(new ContactId(id))) !== null) throw new ContactAlreadyExistsError(id);
+    const existing = await this.contactRepository.search(contact.id);
+    if (existing !== null) {
+      if (existing.hasSameContent(contact)) return;
+      throw new ContactAlreadyExistsError(id);
+    }
+    if (!(await this.companies.exists(contact.companyId))) throw new ContactCompanyDoesNotExistError(companyId);
     await this.contactRepository.save(contact);
   }
 }

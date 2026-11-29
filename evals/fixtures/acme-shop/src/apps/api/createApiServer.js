@@ -3,11 +3,11 @@ import { buildRoutes } from "./routes.js";
 import { ErrorStatusMapper } from "./ErrorStatusMapper.js";
 import { InvalidRequestBodyError } from "./InvalidRequestBodyError.js";
 
-export function createApiServer(container) {
+export function createApiHandler(container) {
   const routes = buildRoutes(container);
   const errors = new ErrorStatusMapper();
 
-  return createServer(async (request, response) => {
+  return async (request, response) => {
     const url = new URL(request.url, "http://localhost");
     const matched = routes
       .filter((route) => route.method === request.method)
@@ -27,7 +27,11 @@ export function createApiServer(container) {
       const mapped = errors.map(error);
       send(response, mapped.status, mapped.body);
     }
-  });
+  };
+}
+
+export function createApiServer(container) {
+  return createServer(createApiHandler(container));
 }
 
 async function readJson(request) {

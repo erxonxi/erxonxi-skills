@@ -43,7 +43,6 @@ describe("CartItemAdder should", () => {
     const catalog = new MockShopCatalog();
     const item = CatalogItemMother.create();
     repository.shouldSearchAndReturnNull();
-    catalog.shouldSearch(item);
 
     await assert.rejects(
       new CartItemAdder(repository, catalog).add(CartMother.create().id.value, item.id.value, 1),
@@ -67,9 +66,8 @@ describe("CartItemAdder should", () => {
     const catalog = new MockShopCatalog();
     const item = CatalogItemMother.create();
     const cart = CartMother.create();
-    repository.shouldSearch(cart);
-    catalog.shouldSearch(item);
 
     await assert.rejects(new CartItemAdder(repository, catalog).add(cart.id.value, item.id.value, 0), InvalidQuantityError);
+    repository.assertNothingSaved();
   });
 });

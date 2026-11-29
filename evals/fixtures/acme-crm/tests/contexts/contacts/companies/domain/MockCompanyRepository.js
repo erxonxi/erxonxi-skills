@@ -25,4 +25,8 @@ export class MockCompanyRepository {
   assertSaved(aggregate) {
     assert.deepEqual(this.saved, [aggregate.toPrimitives()]);
   }
+
+  assertNothingSaved() {
+    assert.deepEqual(this.saved, []);
+  }
 }

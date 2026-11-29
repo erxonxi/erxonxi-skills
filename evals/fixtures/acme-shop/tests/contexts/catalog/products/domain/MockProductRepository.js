@@ -34,4 +34,8 @@ export class MockProductRepository {
   assertSaved(product) {
     assert.deepEqual(this.saved.map((p) => p.toPrimitives()), [product.toPrimitives()]);
   }
+
+  assertNothingSaved() {
+    assert.deepEqual(this.saved, []);
+  }
 }

@@ -1,6 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { DealOpener } from "../../../../../../src/contexts/sales/deals/application/open/DealOpener.js";
+import { DealAlreadyExistsError } from "../../../../../../src/contexts/sales/deals/domain/DealAlreadyExistsError.js";
+import { InvalidCompanyNameError } from "../../../../../../src/contexts/sales/deals/domain/CompanyName.js";
 import { SalesCompanyDoesNotExistError } from "../../../../../../src/contexts/sales/shared/domain/SalesCompanyDoesNotExistError.js";
 import { InvalidDealAmountError } from "../../../../../../src/contexts/sales/deals/domain/DealAmount.js";
 import { DealMother } from "../../domain/DealMother.js";
@@ -23,6 +25,52 @@ describe("DealOpener should", () => {
     repository.assertSaved(expected);
   });
 
+  it("be idempotent when opening the same deal twice", async () => {
+    const repository = new MockDealRepository();
+    const companies = new MockSalesCompanies();
+    const company = SalesCompanyMother.create({ name: "Initech" });
+    const existing = DealMother.create({ companyId: company.id.value, companyName: "Initech" });
+    companies.shouldSearch(company);
+    repository.shouldSearch(existing);
+
+    const { id, companyId, title, amountCents, ownerEmail } = existing.toPrimitives();
+    await new DealOpener(repository, companies).open(id, companyId, title, amountCents, ownerEmail);
+
+    repository.assertNothingSaved();
+  });
+
+  it("fail when opening an existing deal id with different content", async () => {
+    const repository = new MockDealRepository();
+    const companies = new MockSalesCompanies();
+    const company = SalesCompanyMother.create({ name: "Initech" });
+    const existing = DealMother.create({ companyId: company.id.value, companyName: "Initech" });
+    companies.shouldSearch(company);
+    repository.shouldSearch(existing);
+
+    const { id, companyId, amountCents, ownerEmail } = existing.toPrimitives();
+    await assert.rejects(
+      new DealOpener(repository, companies).open(id, companyId, "Different title", amountCents, ownerEmail),
+      DealAlreadyExistsError,
+    );
+    repository.assertNothingSaved();
+  });
+
+  it("fail when opening an existing deal id that was already won", async () => {
+    const repository = new MockDealRepository();
+    const companies = new MockSalesCompanies();
+    const company = SalesCompanyMother.create({ name: "Initech" });
+    const existing = DealMother.won({ companyId: company.id.value, companyName: "Initech" });
+    companies.shouldSearch(company);
+    repository.shouldSearch(existing);
+
+    const { id, companyId, title, amountCents, ownerEmail } = existing.toPrimitives();
+    await assert.rejects(
+      new DealOpener(repository, companies).open(id, companyId, title, amountCents, ownerEmail),
+      DealAlreadyExistsError,
+    );
+    repository.assertNothingSaved();
+  });
+
   it("fail when the company does not exist", async () => {
     const repository = new MockDealRepository();
     const companies = new MockSalesCompanies();
@@ -32,6 +80,20 @@ describe("DealOpener should", () => {
       new DealOpener(repository, companies).open(id, companyId, title, amountCents, ownerEmail),
       SalesCompanyDoesNotExistError,
     );
+  });
+
+  it("fail with an empty company name", async () => {
+    const repository = new MockDealRepository();
+    const companies = new MockSalesCompanies();
+    const company = SalesCompanyMother.create({ name: "" });
+    companies.shouldSearch(company);
+    const { id, title, amountCents, ownerEmail } = DealMother.create().toPrimitives();
+
+    await assert.rejects(
+      new DealOpener(repository, companies).open(id, company.id.value, title, amountCents, ownerEmail),
+      InvalidCompanyNameError,
+    );
+    repository.assertNothingSaved();
   });
 
   it("fail with a negative amount", async () => {

@@ -12,6 +12,7 @@ export class EmailShopperOnOrderPlaced {
       event.aggregateId,
       event.attributes.shopperEmail,
       event.attributes.totalCents,
+      event.attributes.currency,
     );
   }
 }

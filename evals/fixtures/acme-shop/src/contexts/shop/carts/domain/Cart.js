@@ -47,6 +47,18 @@ export class Cart extends AggregateRoot {
     return checkedOut;
   }
 
+  isEmpty() {
+    return this.items.length === 0;
+  }
+
+  hasSameContent(other) {
+    return (
+      this.shopperEmail.value === other.shopperEmail.value &&
+      this.items.length === other.items.length &&
+      this.items.every((item, index) => item.equals(other.items[index]))
+    );
+  }
+
   toPrimitives() {
     return {
       id: this.id.value,

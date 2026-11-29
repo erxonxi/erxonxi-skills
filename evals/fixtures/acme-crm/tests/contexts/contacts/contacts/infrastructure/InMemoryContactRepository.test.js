@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { InMemoryContactRepository } from "../../../../../src/contexts/contacts/contacts/infrastructure/InMemoryContactRepository.js";
-import { CompanyId } from "../../../../../src/contexts/contacts/companies/domain/CompanyId.js";
+import { ContactCompanyId } from "../../../../../src/contexts/contacts/contacts/domain/ContactCompanyId.js";
 import { ContactMother } from "../domain/ContactMother.js";
 
 describe("InMemoryContactRepository should", () => {
@@ -19,7 +19,7 @@ describe("InMemoryContactRepository should", () => {
     await repository.save(mine);
     await repository.save(ContactMother.create());
 
-    const found = await repository.searchByCompany(new CompanyId(mine.companyId.value));
+    const found = await repository.searchByCompany(new ContactCompanyId(mine.companyId.value));
 
     assert.deepEqual(found.map((c) => c.toPrimitives()), [mine.toPrimitives()]);
   });

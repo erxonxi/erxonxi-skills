@@ -1,5 +1,5 @@
 /**
- * Port owned by the sales context. Implementations: CompanyFinderSalesCompanies.
+ * Port owned by the sales context. Implementations: InProcessSalesCompanies.
  *
  * search(id: SalesCompanyId): Promise<SalesCompany | null>
  */

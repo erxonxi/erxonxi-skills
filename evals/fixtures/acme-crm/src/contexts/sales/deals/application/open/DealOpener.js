@@ -1,5 +1,4 @@
 import { Deal } from "../../domain/Deal.js";
-import { DealId } from "../../domain/DealId.js";
 import { DealAlreadyExistsError } from "../../domain/DealAlreadyExistsError.js";
 import { SalesCompanyId } from "../../../shared/domain/SalesCompanyId.js";
 import { SalesCompanyDoesNotExistError } from "../../../shared/domain/SalesCompanyDoesNotExistError.js";
@@ -14,7 +13,11 @@ export class DealOpener {
     const company = await this.companies.search(new SalesCompanyId(companyId));
     if (company === null) throw new SalesCompanyDoesNotExistError(companyId);
     const deal = Deal.open(id, companyId, company.name, title, amountCents, ownerEmail);
-    if ((await this.repository.search(new DealId(id))) !== null) throw new DealAlreadyExistsError(id);
+    const existing = await this.repository.search(deal.id);
+    if (existing !== null) {
+      if (existing.hasSameContent(deal)) return;
+      throw new DealAlreadyExistsError(id);
+    }
     await this.repository.save(deal);
   }
 }

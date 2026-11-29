@@ -1,5 +1,5 @@
 /**
- * Port owned by the shop context. Implementations: ProductFinderShopCatalog.
+ * Port owned by the shop context. Implementations: InProcessShopCatalog.
  *
  * search(id: CatalogItemId): Promise<CatalogItem | null>
  */

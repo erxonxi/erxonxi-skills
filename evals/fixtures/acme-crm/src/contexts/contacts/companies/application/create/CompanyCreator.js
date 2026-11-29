@@ -1,5 +1,4 @@
 import { Company } from "../../domain/Company.js";
-import { CompanyId } from "../../domain/CompanyId.js";
 import { CompanyAlreadyExistsError } from "../../domain/CompanyAlreadyExistsError.js";
 
 export class CompanyCreator {
@@ -9,7 +8,11 @@ export class CompanyCreator {
 
   async create(id, name) {
     const company = Company.create(id, name);
-    if ((await this.repository.search(new CompanyId(id))) !== null) throw new CompanyAlreadyExistsError(id);
+    const existing = await this.repository.search(company.id);
+    if (existing !== null) {
+      if (existing.hasSameContent(company)) return;
+      throw new CompanyAlreadyExistsError(id);
+    }
     await this.repository.save(company);
   }
 }

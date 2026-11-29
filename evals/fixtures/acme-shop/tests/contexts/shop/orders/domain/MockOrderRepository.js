@@ -25,4 +25,8 @@ export class MockOrderRepository {
   assertSaved(order) {
     assert.deepEqual(this.saved, [order.toPrimitives()]);
   }
+
+  assertNothingSaved() {
+    assert.deepEqual(this.saved, []);
+  }
 }

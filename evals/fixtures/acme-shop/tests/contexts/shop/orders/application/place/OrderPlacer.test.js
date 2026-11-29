@@ -2,10 +2,10 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { OrderPlacer } from "../../../../../../src/contexts/shop/orders/application/place/OrderPlacer.js";
 import { OrderAlreadyPlacedError } from "../../../../../../src/contexts/shop/orders/domain/OrderAlreadyPlacedError.js";
-import { EmptyCartError } from "../../../../../../src/contexts/shop/carts/domain/EmptyCartError.js";
-import { CartDoesNotExistError } from "../../../../../../src/contexts/shop/carts/domain/CartDoesNotExistError.js";
-import { CartMother } from "../../../carts/domain/CartMother.js";
-import { MockCartRepository } from "../../../carts/domain/MockCartRepository.js";
+import { EmptyOrderCartError } from "../../../../../../src/contexts/shop/orders/domain/EmptyOrderCartError.js";
+import { OrderCartDoesNotExistError } from "../../../../../../src/contexts/shop/orders/domain/OrderCartDoesNotExistError.js";
+import { OrderCartMother } from "../../domain/OrderCartMother.js";
+import { MockOrderCarts } from "../../domain/MockOrderCarts.js";
 import { CatalogItemMother } from "../../../shared/domain/CatalogItemMother.js";
 import { MockShopCatalog } from "../../../shared/domain/MockShopCatalog.js";
 import { OrderMother } from "../../domain/OrderMother.js";
@@ -17,7 +17,7 @@ import { UuidMother } from "../../../../shared/domain/UuidMother.js";
 
 function scenario() {
   const orders = new MockOrderRepository();
-  const carts = new MockCartRepository();
+  const carts = new MockOrderCarts();
   const catalog = new MockShopCatalog();
   const clock = new MockClock();
   const eventBus = new MockEventBus();
@@ -32,7 +32,7 @@ describe("OrderPlacer should", () => {
     const { orders, carts, catalog, eventBus, placedAt, placer } = scenario();
     const mug = CatalogItemMother.create({ name: "Mug", priceCents: 800 });
     const lamp = CatalogItemMother.create({ name: "Lamp", priceCents: 2500 });
-    const cart = CartMother.create({
+    const cart = OrderCartMother.create({
       items: [{ itemId: mug.id.value, quantity: 2 }, { itemId: lamp.id.value, quantity: 1 }],
     });
     carts.shouldSearch(cart);
@@ -41,11 +41,12 @@ describe("OrderPlacer should", () => {
     const orderId = UuidMother.create();
     const expected = OrderMother.create({
       id: orderId,
-      shopperEmail: cart.shopperEmail.value,
+      cartId: cart.id.value,
+      shopperEmail: cart.shopperEmailAddress(),
       placedAt: placedAt.toISOString(),
       lines: [
-        { itemId: mug.id.value, name: "Mug", priceCents: 800, quantity: 2 },
-        { itemId: lamp.id.value, name: "Lamp", priceCents: 2500, quantity: 1 },
+        { itemId: mug.id.value, name: "Mug", priceCents: 800, currency: "EUR", quantity: 2 },
+        { itemId: lamp.id.value, name: "Lamp", priceCents: 2500, currency: "EUR", quantity: 1 },
       ],
     });
 
@@ -59,22 +60,23 @@ describe("OrderPlacer should", () => {
   it("empty the cart once the order is placed", async () => {
     const { carts, catalog, placer } = scenario();
     const item = CatalogItemMother.create();
-    const cart = CartMother.withItem(item.id.value, 1);
+    const cart = OrderCartMother.withItem(item.id.value, 1);
     carts.shouldSearch(cart);
     catalog.shouldSearch(item);
 
     await placer.place(UuidMother.create(), cart.id.value);
 
-    carts.assertSaved(CartMother.create({ ...cart.toPrimitives(), items: [] }));
+    carts.assertEmptied(cart.id.value);
   });
 
   it("fail when the cart is empty and publish nothing", async () => {
     const { orders, carts, eventBus, placer } = scenario();
-    const cart = CartMother.create();
+    const cart = OrderCartMother.create();
     carts.shouldSearch(cart);
 
-    await assert.rejects(placer.place(UuidMother.create(), cart.id.value), EmptyCartError);
-    assert.deepEqual(orders.saved, []);
+    await assert.rejects(placer.place(UuidMother.create(), cart.id.value), EmptyOrderCartError);
+    orders.assertNothingSaved();
+    carts.assertNothingEmptied();
     eventBus.assertNothingPublished();
   });
 
@@ -82,14 +84,29 @@ describe("OrderPlacer should", () => {
     const { carts, placer } = scenario();
     carts.shouldSearchAndReturnNull();
 
-    await assert.rejects(placer.place(UuidMother.create(), UuidMother.create()), CartDoesNotExistError);
+    await assert.rejects(placer.place(UuidMother.create(), UuidMother.create()), OrderCartDoesNotExistError);
   });
 
-  it("fail when the order was already placed", async () => {
-    const { orders, placer } = scenario();
+  it("succeed without saving or publishing again when the order was already placed from the same cart", async () => {
+    const { orders, carts, eventBus, placer } = scenario();
+    const existing = OrderMother.create();
+    orders.shouldSearch(existing);
+
+    await placer.place(existing.id.value, existing.cartId.value);
+
+    orders.assertNothingSaved();
+    carts.assertNothingEmptied();
+    eventBus.assertNothingPublished();
+  });
+
+  it("fail when the order was already placed from a different cart", async () => {
+    const { orders, carts, eventBus, placer } = scenario();
     const existing = OrderMother.create();
     orders.shouldSearch(existing);
 
     await assert.rejects(placer.place(existing.id.value, UuidMother.create()), OrderAlreadyPlacedError);
+    orders.assertNothingSaved();
+    carts.assertNothingEmptied();
+    eventBus.assertNothingPublished();
   });
 });

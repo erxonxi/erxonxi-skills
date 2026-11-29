@@ -3,7 +3,7 @@
  *
  * save(contact: Contact): Promise<void>
  * search(id: ContactId): Promise<Contact | null>
- * searchByCompany(companyId: CompanyId): Promise<Contact[]>
+ * searchByCompany(companyId: ContactCompanyId): Promise<Contact[]>
  */
 export class ContactRepository {
   async save(_contact) { throw new Error("not implemented"); }

@@ -33,3 +33,7 @@ acme::commit_baseline() {
 acme::copy_crm() {
   cp -R "$FIXTURES/acme-crm/." .
 }
+
+acme::copy_subscriptions() {
+  cp -R "$FIXTURES/acme-subscriptions/." .
+}

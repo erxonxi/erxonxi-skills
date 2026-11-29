@@ -1,5 +1,7 @@
 import { AggregateRoot } from "../../../shared/domain/AggregateRoot.js";
+import { RecipientEmail } from "../../shared/domain/RecipientEmail.js";
 import { RestockNotificationId } from "./RestockNotificationId.js";
+import { RestockedProductId } from "./RestockedProductId.js";
 
 /** Record that a shopper was told a product is back in stock. */
 export class RestockNotification extends AggregateRoot {
@@ -15,10 +17,14 @@ export class RestockNotification extends AggregateRoot {
   }
 
   static fromPrimitives({ id, productId, email }) {
-    return new RestockNotification(new RestockNotificationId(id), productId, email);
+    return new RestockNotification(
+      new RestockNotificationId(id),
+      new RestockedProductId(productId),
+      new RecipientEmail(email),
+    );
   }
 
   toPrimitives() {
-    return { id: this.id.value, productId: this.productId, email: this.email };
+    return { id: this.id.value, productId: this.productId.value, email: this.email.value };
   }
 }
