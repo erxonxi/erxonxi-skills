@@ -5,7 +5,8 @@ Usage: evals/score.py RESULT.json [RESULT.json ...] [--baseline BASELINE.json ..
 
 Reads the --json output of `claude plugin eval`. Per run, a grader whose name starts
 with `guard-` that fails sets the run's score to 0; otherwise the score is the weighted
-mean of the scored graders that are not guards or `arm: with-only` indicators. Per case it prints the mean with and
+mean of the scored graders that are not guards or `arm: with-only` indicators (those are listed
+in their own section with the with-arm pass rate). Per case it prints the mean with and
 without the plugin and the delta; per goal (tags goal-1..goal-6) the mean of its cases,
 with the harm cases of each goal in an indented row below it so a harm case's low score
 is not hidden.
@@ -113,6 +114,18 @@ def main(argv):
     for case, r in rows.items():
         delta = None if r["with"] is None or r["without"] is None else r["with"] - r["without"]
         print(f"{case:40} {fmt(r['with'])} {fmt(r['without'])} {fmt(delta):>6}  {r['runs']:>4}  {r['guards']}")
+
+    indicator_rows = []
+    for case, by_arm in sorted(arms.items()):
+        names = with_only_graders(case)
+        for name in sorted(names):
+            results = [g for run in by_arm.get("with", []) for g in run.get("graders", []) if g["name"] == name]
+            if results:
+                indicator_rows.append((case, name, sum(g["passed"] for g in results), len(results)))
+    if indicator_rows:
+        print("\nwith-only indicators (with arm only, not scored): passed/runs")
+        for case, name, ok, n in indicator_rows:
+            print(f"{case:40} {name:34} {ok}/{n}")
 
     print(f"\n{'goal':28} {'with':>5} {'w/o':>5} {'delta':>6}  cases")
     for goal, label in GOALS.items():
