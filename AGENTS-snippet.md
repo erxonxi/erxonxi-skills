@@ -1,12 +1,12 @@
 # Engineering style
 
-Apply these rules in any language. The project's existing convention always wins: before creating something, look for a similar case in the repository and copy its shape. These rules decide only when there is no precedent.
+Apply these rules in any language. An intentional convention of the project always wins (accidental drift does not): before creating something, look for a similar case in the repository and copy its shape. These rules decide only when there is no precedent.
 
 ## Core
 
 - **Structure by business**: `context/module/{domain,application,infrastructure}`. The module is named after the aggregate, in plural. One folder per use case.
-- **Dependencies point inward**: `infrastructure → application → domain`. The domain imports no framework, ORM, HTTP or driver. Never import the `domain` or the `infrastructure` of another context: collaborate through events or through your own port adapted to a public use case of the other.
-- **Use case**: a class with a single public method named after the action (`find`, `register`; never `run` or `execute`), agent name (`UserRegistrar`, `ProductFinder`, `ProductsSearcher`). Ports via constructor. Primitives in, primitives or a DTO out. Never `Manager`, `Helper`, `Util`, `Impl` or an `I` prefix.
+- **Dependencies point inward**: `infrastructure → application → domain`. The domain imports no framework, ORM, HTTP or driver. Never import the `domain` or the `infrastructure` of another context: collaborate through events or through your own port in `domain/`, adapted to a public use case of the other by a thin `InProcess*` adapter. Use cases never call other use cases.
+- **Use case**: a class with a single public method named after the action (`find`, `register`; never `run` or `execute`), agent name (`UserRegistrar`, `ProductFinder`, `ProductsSearcher`). Ports live in `domain/` and arrive via constructor. Primitives in, primitives or a pure data DTO out. Never `Manager`, `Helper`, `Util`, `Impl` or an `I` prefix.
 - **Thin entry points**: parse, call a use case, serialize, translate errors. No business logic.
 - **Behavior first**: every business rule in the request becomes a test sentence, implemented in this change or asked about before coding.
 - **Ids**: the client generates them. Creating with an id that already exists never overwrites.

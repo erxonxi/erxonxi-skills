@@ -42,13 +42,15 @@ Done when you know which files the change touches, which existing feature to cop
 
 ### 3. Ask once
 
-Put the open questions in a single message, each with the option you recommend and why in one line. Use the agent's question tool if it has one. At most five. Ask only what changes a contract or a phase and cannot be read from the code or the docs, and nothing the user already decided. Never ask about the plan itself (its language, where it is saved, how fine the phases are): decide that from the project and say what you chose.
+Put the open questions in a single message, each with the option you recommend and why in one line. Use the agent's question tool if it has one. At most five, one decision each. Ask only what changes a contract or a phase and cannot be read from the code or the docs, and nothing the user already decided. Never ask about the plan itself (its language, where it is saved, how fine the phases are): decide that from the project and say what you chose.
+
+If a question changes a contract or a phase, send only the questions and stop until the user answers. Do not present phases or contracts with the questions still open.
 
 Done when nothing that changes a contract or a phase is still open.
 
 ### 4. Propose decisions, phases and contracts
 
-Present them in the conversation, not in a file yet. Rules for phases and contracts: below. Choose the granularity yourself; show two cuts only when both are reasonable and they change what the user reviews. Iterate until the user accepts.
+Present them in the conversation, not in a file yet. Rules for phases and contracts: below. Choose the granularity yourself; show two cuts only when both are reasonable and they change what the user reviews. Iterate until the user accepts. Every delivery phase gets a `Review:` line: `independent, strong model` for money, personal data, authentication, concurrency, a migration or deleting data; `independent` for the first piece of its kind, a contract change or a new collaboration between contexts; `self` for a phase that copies a neighbor (name it).
 
 Done when the user has accepted the contracts and the phases explicitly.
 
@@ -82,7 +84,7 @@ Next step   one sentence: which phase comes next
 
 ### Phases
 
-- **Vertical slice.** Each phase delivers something that holds up by itself, even if no later phase is ever built. Bad: the controller in phase 1 and the use case it calls in phase 2. Good: the whole happy path in phase 1 (interface, logic, persistence and their tests), edge cases and validation after.
+- **Vertical slice.** Each phase delivers something that holds up by itself, even if no later phase is ever built. Bad: the controller in phase 1 and the use case it calls in phase 2. Good: the whole happy path in phase 1 (interface, logic, persistence and their tests), edge cases and validation after. When one step leads to a later one (a request now, a reaction to an event later), each step is a phase: a step the user can take and see working is enough, it does not have to reach the whole goal.
 - **Early feedback.** Phase 1 produces something the user can see, use or run, even if rough. When nothing visible changes (a migration, a refactor, a provider swap), that something is a check the user can run that was absent or red before.
 - **Always green.** After any phase, the main branch could take it as it is: build, checks and tests pass.
 - **One responsibility.** New dependencies or tooling get a phase of their own, before the first use case that needs them.
@@ -96,13 +98,15 @@ Next step   one sentence: which phase comes next
 ### Phases that do not fit the mold
 
 - **A change under live data or live consumers** (a column, an event, an API): expand (the new shape exists beside the old one and both are kept in step), migrate (an idempotent backfill in batches, consumers moved), contract (the old shape removed). Every phase ships alone and says how it is rolled back. Only contract cannot be undone, and the plan says so.
-- **An unknown that decides a contract**: a spike before the phases, not a phase. One question, a time limit, code that is thrown away, and the answer written under Decisions. No contracts, tests, review or evaluation for it. The phases that depend on the answer are detailed once it is known, or in one line per possible answer.
+- **An unknown that decides a contract**: a spike before the phases, not a numbered phase. One question, a time limit, code that is thrown away, and the answer and the contract it settles written under Decisions. No contracts, tests, `Review:` line or evaluation for it. The phases that depend on the answer are detailed once it is known, or in one line per possible answer.
 
 ### Public contracts
 
 What the user approves instead of code. Per phase, list only the kinds that change:
 
 - use case signatures (inputs and outputs, not what is injected),
+- ports added or changed, with their method signatures,
+- subscribers (name, event subscribed to, how a redelivery is made safe) and endpoints (method, path, shapes, error to status),
 - events by message name, with the attributes they add to `aggregateId`, `eventId` and `occurredOn`,
 - every test case, as a behavior sentence, grouped by suite. Every business rule in the user's request is one of them or is listed as out of scope,
 - schema changes,

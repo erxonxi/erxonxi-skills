@@ -26,7 +26,7 @@ Por qué: las reglas se pueden probar sin levantar nada, y cambiar de base de da
 
 ### 3. Un caso de uso, una clase, un nombre de agente
 
-`UserRegistrar`, `ProductFinder`, `ProductsSearcher`, `WelcomeEmailSender`. Una clase, un método público, sus puertos por constructor, primitivos de entrada y primitivos o un DTO de salida. Los controladores son finos: parsean, llaman, serializan y traducen errores.
+`UserRegistrar`, `ProductFinder`, `ProductsSearcher`, `WelcomeEmailSender`. Una clase, un método público, sus puertos (declarados en `domain/`) por constructor, primitivos de entrada y primitivos o un DTO de datos puro de salida. Los casos de uso nunca llaman a otros casos de uso: la lógica compartida va a un servicio de dominio y los barridos periódicos son puntos de entrada. Los controladores son finos: parsean, llaman, serializan y traducen errores.
 
 Por qué: el listado de carpetas de `application` es el catálogo de lo que el sistema sabe hacer. Nombres como `Manager`, `Helper` o `Service` no dicen nada y acaban acumulando de todo.
 
@@ -40,7 +40,7 @@ Por qué: si una regla se puede saltar construyendo el objeto de otra forma, no 
 
 ### 5. Los hechos del negocio son eventos
 
-Lo que pasa se nombra en pasado y con vocabulario de negocio (`UserRegisteredDomainEvent`, mensaje `acme.shop.user.registered`). El agregado registra el evento, el caso de uso lo publica después de guardar, y cada reacción es un suscriptor con nombre propio (`SendWelcomeEmailOnUserRegistered`) que delega en otro caso de uso.
+Lo que pasa se nombra en pasado y con vocabulario de negocio (`UserRegisteredDomainEvent`, mensaje `acme.shop.user.registered`). El agregado registra el evento, el caso de uso lo publica después de guardar, y cada reacción es un suscriptor con nombre propio (`SendWelcomeEmailOnUserRegistered`) que delega en otro caso de uso. El evento lleva los datos que necesitan sus suscriptores, para que no tengan que volver a preguntar.
 
 Por qué: el caso de uso principal no conoce sus efectos secundarios, añadir una reacción es añadir una clase, y los contextos se enteran de lo que pasa sin acoplarse entre sí. El precio se asume de forma explícita: entrega al menos una vez, sin orden garantizado, consumidores idempotentes y consistencia eventual.
 
@@ -52,7 +52,7 @@ Por qué: propagar `Result`/`Either` por todas las capas cuesta más de lo que a
 
 ### 7. Los contextos no se tocan por dentro
 
-Un contexto nunca importa el dominio ni la infraestructura de otro. Colaboran por eventos, o mediante un puerto que declara el consumidor con la forma que él necesita y que se adapta a un caso de uso público del proveedor. Cada contexto tiene su propia visión de un concepto ajeno y copia el dato que necesita recordar en el momento del hecho. El shared kernel es diminuto y no contiene reglas.
+Un contexto nunca importa el dominio ni la infraestructura de otro. Colaboran por eventos, o mediante un puerto que declara el consumidor con la forma que él necesita y que un adaptador `InProcess*` fino adapta a un caso de uso público del proveedor (ver `erxonxi-architecture`). Cada contexto tiene su propia visión de un concepto ajeno y copia el dato que necesita recordar en el momento del hecho. El shared kernel es diminuto y no contiene reglas.
 
 Por qué: es lo que permite que un contexto cambie, se extraiga o se reescriba sin arrastrar a los demás. Por eso mismo se acepta duplicación entre contextos: dos trozos iguales que representan conceptos distintos cambiarán por motivos distintos.
 
@@ -186,7 +186,7 @@ Puntos donde hay varias opciones razonables y esta es la elegida. Son lo primero
 | `erxonxi-rule` | Tras una corrección, o para hacer cumplir una convención: convertirla en check con una lista de exenciones que encoge |
 | `erxonxi-roadmap` | Montar o revisar un roadmap, bajar un plan a tickets, ordenar y paralelizar trabajo, acotar un MVP, decidir tras una entrega |
 
-Todas empiezan por la misma regla: la convención existente del proyecto gana, y la skill decide solo cuando no hay precedente.
+Todas empiezan por la misma regla: la convención intencionada del proyecto gana (la deriva accidental no), y la skill decide solo cuando no hay precedente.
 
 `AGENTS-snippet.md` contiene el núcleo en formato corto, para pegarlo en el fichero de instrucciones global de un agente.
 

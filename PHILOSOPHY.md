@@ -26,7 +26,7 @@ Why: the rules can be tested without starting anything, and switching database o
 
 ### 3. One use case, one class, one agent name
 
-`UserRegistrar`, `ProductFinder`, `ProductsSearcher`, `WelcomeEmailSender`. One class, one public method, its ports via constructor, primitives in and primitives or a DTO out. Controllers are thin: they parse, call, serialize and translate errors.
+`UserRegistrar`, `ProductFinder`, `ProductsSearcher`, `WelcomeEmailSender`. One class, one public method, its ports (declared in `domain/`) via constructor, primitives in and primitives or a pure data DTO out. Use cases never call other use cases: shared logic goes to a domain service, and periodic sweeps are entry points. Controllers are thin: they parse, call, serialize and translate errors.
 
 Why: the folder listing of `application` is the catalog of what the system can do. Names like `Manager`, `Helper` or `Service` say nothing and end up accumulating everything.
 
@@ -40,7 +40,7 @@ Why: if a rule can be bypassed by constructing the object another way, it is not
 
 ### 5. Business facts are events
 
-What happens is named in past tense and with business vocabulary (`UserRegisteredDomainEvent`, message `acme.shop.user.registered`). The aggregate records the event, the use case publishes it after saving, and each reaction is a subscriber with its own name (`SendWelcomeEmailOnUserRegistered`) that delegates to another use case.
+What happens is named in past tense and with business vocabulary (`UserRegisteredDomainEvent`, message `acme.shop.user.registered`). The aggregate records the event, the use case publishes it after saving, and each reaction is a subscriber with its own name (`SendWelcomeEmailOnUserRegistered`) that delegates to another use case. The event carries the data its subscribers need, so they never call back.
 
 Why: the main use case does not know its side effects, adding a reaction is adding a class, and contexts learn what happens without coupling to each other. The price is accepted explicitly: at-least-once delivery, no guaranteed order, idempotent consumers and eventual consistency.
 
@@ -52,7 +52,7 @@ Why: propagating `Result`/`Either` through every layer costs more than it brings
 
 ### 7. Contexts do not touch each other's insides
 
-A context never imports another's domain or infrastructure. They collaborate through events, or through a port that the consumer declares with the shape it needs and that is adapted to a public use case of the provider. Each context has its own view of a foreign concept and copies the data it needs to remember at the moment of the fact. The shared kernel is tiny and contains no rules.
+A context never imports another's domain or infrastructure. They collaborate through events, or through a port that the consumer declares with the shape it needs and that a thin `InProcess*` adapter maps to a public use case of the provider (see `erxonxi-architecture`). Each context has its own view of a foreign concept and copies the data it needs to remember at the moment of the fact. The shared kernel is tiny and contains no rules.
 
 Why: it is what allows a context to change, be extracted or be rewritten without dragging the others along. For that same reason duplication between contexts is accepted: two identical pieces that represent different concepts will change for different reasons.
 
@@ -186,7 +186,7 @@ Points where several reasonable options exist and this is the chosen one. They a
 | `erxonxi-rule` | After a correction, or to enforce a convention: turn it into a check with a shrinking exemption list |
 | `erxonxi-roadmap` | Build or review a roadmap, split a plan into tickets, order and parallelize work, scope an MVP, decide after a release |
 
-All of them start with the same rule: the project's existing convention wins, and the skill decides only when there is no precedent.
+All of them start with the same rule: the project's intentional convention wins (accidental drift does not), and the skill decides only when there is no precedent.
 
 `AGENTS-snippet.md` contains the core in short format, to paste into an agent's global instructions file.
 

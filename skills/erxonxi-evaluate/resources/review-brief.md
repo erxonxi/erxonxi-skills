@@ -12,7 +12,7 @@ Material
 
 Questions
   1. Does the change do what the contracts promise? Anything missing or different?
-  2. Bugs: inputs or states that produce a wrong result, a crash or lost data.
+  2. Bugs: inputs or states that produce a wrong result, a crash or lost data. For subscribers, webhooks and retries, check what a redelivery does: an id derived from the event and an atomic check-and-insert before any external effect.
   3. Conventions: anything that breaks the docs above, with the line of the doc.
   4. Tests: a promised behavior without a test, a test that cannot fail, a test that checks internals.
   5. Anything changed that the contracts do not mention.

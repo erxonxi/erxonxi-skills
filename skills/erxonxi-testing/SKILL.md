@@ -11,7 +11,8 @@ TypeScript-like notation is only an illustration. If the project already has tes
 
 | Level | Unit under test | Real | Replaced | Location |
 |---|---|---|---|---|
-| Unit | A use case or a subscriber, through its public API | Aggregates, value objects, domain services | Ports: repositories, event bus, clock, id generator, gateways | `tests/<context>/<module>/application/<action>/` |
+| Unit | A use case, through its public API | Aggregates, value objects, domain services | Ports: repositories, event bus, clock, id generator, gateways | `tests/<context>/<module>/application/<action>/` |
+| Unit | A subscriber, through `subscribedTo()` and `on()` | The subscriber, its use case, aggregates | The same ports | `tests/<context>/<module>/infrastructure/` |
 | Integration | An adapter (repository, bus, client) | The real technology: test database, broker | Nothing | `tests/<context>/<module>/infrastructure/` |
 | Acceptance | An endpoint or a flow that crosses contexts | The whole wired application, real database | Only time, ids and current user | `tests/app/` or `tests/acceptance/` |
 
@@ -20,10 +21,10 @@ Rules:
 - The test tree mirrors the `src` tree.
 - Domain classes are covered through use cases. Do not test them separately if a use case already exercises that rule.
 - Prove each behavior once, at the lowest level that can prove it. Do not repeat the same check at several levels.
-- A subscriber's tests include doing nothing on a repeated event.
+- Each subscriber has its own unit test, and it includes doing nothing on a repeated event.
 - At least one test per use case. Additional cases come from equivalence partitions and boundary values, not from gratuitous variations.
 - No browser E2E by default in backend. Between services or repositories, use contract tests instead of E2E.
-- There is no coverage target. The measure is that every use case and every adapter has its test.
+- There is no coverage target. The measure is that every use case, every subscriber and every adapter has its test.
 
 ## Unit test of a use case
 
@@ -51,9 +52,34 @@ describe("UserRegistrar should", () => {
 - Never mock an aggregate or a value object.
 - Error case: prepare the port (`repository.shouldSearchAndReturnNull(id)`) and expect the specific domain error.
 
+## Unit test of a subscriber
+
+```ts
+describe("CreateWelcomeNotificationOnUserRegistered should", () => {
+  it("subscribe to the user registered event", () => {
+    expect(subscriber().subscribedTo()).toEqual(["acme.shop.user.registered"]);
+  });
+
+  it("create the notification once when the event arrives twice", async () => {
+    const repository = new MockNotificationRepository();
+    const event = UserRegisteredDomainEventMother.create();
+    const notification = NotificationMother.welcomeFor(event); // id derived from the event
+
+    repository.shouldSave(notification);
+    await subscriber(repository).on(event);
+
+    repository.shouldFailSavingAsAlreadyExisting(notification);
+    await subscriber(repository).on(event); // already there counts as done
+  });
+});
+```
+
+- Build the real subscriber around the real use case. Replace only the ports, never the use case.
+- For a subscriber that creates, deduplication comes from an id derived from the event and a `save` the database rejects when the id exists, not from a search before saving or a sender double.
+
 ## Object Mothers
 
-All test data comes from mothers. Never build aggregates, events or DTOs by hand inside a test.
+All test data comes from mothers. Never build aggregates, events or DTOs by hand inside a test. Create the aggregate's mother with its first test, not with the second.
 
 ```ts
 class UserMother {
@@ -135,7 +161,7 @@ describe("PostgresUserRepository should", () => {
 
 ## Workflow
 
-1. TDD per use case: first one test sentence per business rule in the request, then the use case test and the mothers it needs, then the domain objects, then the use case, until green.
+1. TDD per use case: first one test sentence per business rule in the request, then the use case test and the mothers it needs (also on the first slice), then the domain objects, then the use case, until green.
 2. Repeat use case by use case.
 3. At the end, the repository implementation test and then the implementation.
 4. Bug: first a test that reproduces it, then the fix.

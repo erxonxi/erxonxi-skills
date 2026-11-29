@@ -91,10 +91,10 @@ Common conventions of these skills and the rung they usually land on: `resources
 
 ### 5. Prove it
 
-- **Fails**: put the breaking snippet (or the smallest violation you can write) outside the exempt list and watch the check report it with your message.
+- **Fails**: show the check reports a violation with your message, with the check's own tests on synthetic snippets or by temporarily removing one entry from the exemption list. Never with a throwaway file the real lint would scan.
 - **Passes**: the verification command is green on the project as it is.
 
-Keep the failing and passing snippets as tests of the check when the project has a fast place for them. Otherwise create that place with the existing runner, or prove the failure with a throwaway file and delete it. A check that broke silently and a convention everyone follows both show zero errors: only a test tells them apart. The failing snippet must never be picked up by the real lint run.
+Keep the failing and passing snippets as tests of the check when the project has a fast place for them. Otherwise create that place with the existing runner. A check that broke silently and a convention everyone follows both show zero errors: only a test tells them apart. The failing snippet must never be picked up by the real lint run.
 
 Confirm the verification command, CI and the pre-commit hook (if any) all run the new check.
 

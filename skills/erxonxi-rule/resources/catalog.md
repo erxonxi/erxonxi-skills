@@ -10,6 +10,8 @@ A starting point, not a decision: the project's tooling chooses the final mechan
 | No default parameters (`erxonxi-clean-code`) | 2 or 3 | Built-in rule where it exists, otherwise restricted syntax |
 | No boolean flag parameters (`erxonxi-clean-code`) | 5 | Custom rule on public signatures with a boolean parameter. Exact only on public methods |
 | Use case: one class, one public method (`erxonxi-architecture`) | 6 | Architecture test over `application/` |
+| No ports and no use-case-to-use-case calls in `application/` (`erxonxi-architecture`) | 6 | Architecture test over `application/` |
+| Cross-context adapters are named `InProcess*`, never `Application*` (`erxonxi-architecture`) | 6 | Naming test over `infrastructure/` |
 | No setters on aggregates (`erxonxi-domain-modeling`) | 3 or 6 | Restricted syntax on `set*` methods under `domain/`, or test |
 | Errors are named classes, never a generic error with a message (`erxonxi-domain-modeling`) | 3 | Restricted syntax: forbid raising the base error type under `domain/` and `application/`. In languages whose idiom is error values, the same rule on the error constructors |
 | `find` fails when nothing is found, `search` may return nothing (`erxonxi-domain-modeling`) | 1 or prose | With static types: `search` returns an optional type, `find` does not. Without them it stays as prose |

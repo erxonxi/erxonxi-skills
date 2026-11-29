@@ -13,7 +13,7 @@ The project's checks, PR template and review rules win. If the repository has a 
 
 ## Mechanical changes
 
-A change with no behavior in it (docs, configuration, a rename) takes a short path: run the checks, confirm nothing still uses the old name, and report in about five lines: the verdict, the check result and what you could not see. The verdict is "Ready." unless something in this change is wrong. A problem you notice in code the change did not touch is one line at the end, not an open point.
+A change with no behavior in it (docs, configuration, a rename) takes a short path: run the checks, confirm nothing still uses the old name, and report in about five lines: the verdict, the check result and what you could not see. The verdict is "Ready." unless something in this change is wrong, or "Ready, with open points" when a check could not run. A problem you notice in code the change did not touch is one line at the end, not an open point.
 
 ## Steps
 
@@ -29,16 +29,17 @@ Done when you can state what the change was supposed to do, in one sentence, and
 
 Run the verification command. Record the exact command and its real result. Fix what fails and run it again, or stop and report.
 
-A green check is the only thing that counts as verified. Reading code and thinking it works is not verification.
+A green check is the only thing that counts as verified. Reading code and thinking it works is not verification. A check or command the environment prevented from running (a test suite, `git`) is listed under what you could not check, with the command and its exact error. It is not a finding of the change, and it is not verified, so the verdict cannot be plain "Ready."
 
 Done when the verification command is green, or the failure is reported as it is.
 
 ### 3. Compare with the contracts
 
-For each approved contract, confirm in the diff that it exists exactly as agreed: names, signatures, event attributes, test suites and case names, schema, copy. Compare by meaning under the repository's conventions: an id that every event carries as `aggregateId` is present, not missing. Name the difference without calling it a mismatch. Then look the other way:
+For each approved contract of this phase, confirm in the diff that it exists exactly as agreed: names, signatures, event attributes, test suites and case names, schema, copy. Compare by meaning under the repository's conventions: an id that every event carries as `aggregateId` is present, not missing. Name the difference without calling it a mismatch. Then look the other way:
 
 - a public contract in the diff that the plan did not list is scope creep: report it,
 - a listed test case missing, renamed or weakened is a finding,
+- behavior the phase's contracts leave out or defer to a later phase is not a violation: at most an open point,
 - a check, its configuration or its exemption list changed in the diff is a finding unless the user asked for it.
 
 Done when every contract is marked as present, changed or missing.
@@ -56,6 +57,7 @@ The author's reading is anchored on its own intent. Get a second one that is not
 - Ask for findings, each with a file and line, the concrete scenario that fails, and a severity.
 - A finding is confirmed only with its proof beside it: the file and line you read and what it showed, or the command you ran and its output. Without proof, drop it or list it as unverified. Report "confirmed N, dropped M" with the reason for each drop.
 - A finding that argues against a decision recorded in the plan is not a defect of the change: list it as "challenges decision <X>" with its scenario, and let the user decide.
+- For subscribers, webhooks and retries, check what a redelivery does: an id derived from the event and an atomic check-and-insert before any external effect.
 
 At level self, or without subagents, do a separate pass yourself reading only the diff and the contracts, with the checklists of the knowledge skills that apply (`erxonxi-architecture`, `erxonxi-domain-modeling`, `erxonxi-testing`, `erxonxi-clean-code`).
 
@@ -88,7 +90,7 @@ Done when someone who did not run the code can see the change, or you said why t
 - **Pull request**: fill the repository's template, or `resources/pr-template.md`. Only checks that ran appear as done, and what was not checked is always written down.
 - **Verdict**, as the first line of the report, one of three:
   - **Not ready**: a red check, a contract missing or changed, or a confirmed finding that breaks promised behavior, loses data or opens a security hole.
-  - **Ready, with open points**: everything promised holds and there is at least one open point. Confirmed findings about behavior the plan does not specify are decisions for the user, each with your recommendation. They do not block the commit.
+  - **Ready, with open points**: everything promised holds and there is at least one open point, including a check that could not run (name it). Confirmed findings about behavior the plan does not specify are decisions for the user, each with your recommendation. They do not block the commit.
   - **Ready.**
 - When it is not ready, still write the text the user asked for, marked as a draft, with the blocking findings at the top. Every sentence in it is true today: never write what will only be true after the fixes, not even with a note beside it.
 

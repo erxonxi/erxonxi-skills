@@ -11,7 +11,7 @@ Warning: it is easy to implement these patterns in a way that does not deliver t
 
 ## Adapters
 
-- The port is declared in `domain` by role (`UserRepository`, `EventBus`, `EmailSender`, `Cache`, `Clock`). The adapter lives in `infrastructure` with the technology as a prefix (`PostgresUserRepository`, `RabbitMqEventBus`, `RedisCache`, `InMemory*`).
+- The port is declared in `domain` by role (`UserRepository`, `EventBus`, `EmailSender`, `Cache`, `Clock`). The adapter lives in `infrastructure` with the technology as a prefix (`PostgresUserRepository`, `RabbitMqEventBus`, `RedisCache`, `InMemory*`, or `InProcess*` for an adapter that calls another context inside the monolith, never `Application*`).
 - The aggregate crosses the boundary, the persistence model does not. The adapter translates explicitly with `toPrimitives()` / `fromPrimitives()` or with a mapping that lives in `infrastructure` (mapping files, custom types). The domain carries no ORM annotations.
 - Plain SQL or a query builder is a valid and common option. Use an ORM where it fits, always outside the domain.
 - A repository persists whole aggregates. Bulk updates that bypass the aggregate and reports with aggregations go in a separate read class that returns DTOs, not in the aggregate's repository.
@@ -77,9 +77,10 @@ Do not add a broker before you need it.
 
 ### Alternatives to read-then-write
 
-- A conditional update in a single statement (`UPDATE ... SET stock = stock - n WHERE stock >= n`) instead of read, check and write.
+- A conditional update in a single statement (`UPDATE ... SET stock = stock - n WHERE stock >= n`) instead of read, check and write. Zero rows updated becomes the aggregate's named error. The aggregate still checks the invariant.
 - Optimistic locking with a `version` column and a concurrent-modification domain error.
 - Writes that are idempotent by construction (`INSERT ... ON CONFLICT DO NOTHING`, direct delete) so a double click is not an error.
+- Do not take `SELECT ... FOR UPDATE` in a repository search or a lock in `application`. Prove it with a test where two attempts race for the last unit.
 
 ## Cache
 
@@ -92,7 +93,7 @@ Do not add a broker before you need it.
 ## Projections and state transfer
 
 - Projections are built by subscribers that write to a read store owned by the context. Eventual consistency by default.
-- Each context owns its tables (one schema per context). Data from another context is copied through events, not read across schemas.
+- Each context owns its tables (one schema per context). Data from another context is copied through events, not read across schemas. The event carries the primitives of the fact, so the subscriber never calls back (see `erxonxi-architecture`).
 - Events when the consumer needs to react or know the history. Snapshots of current state (compacted topic keyed by aggregate id, delete = null value) or change data capture (CDC) when it only needs the latest state.
 - Read models inside the database: a plain view does not scale by itself, a materialized view works if the refresh cost is acceptable, and triggers keep consistency but hide logic outside the code and the tests.
 - Counters and derived values in projections: beware of read-modify-write under concurrency.

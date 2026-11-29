@@ -61,13 +61,13 @@ Run the project's verification command (types, lint, tests). Fix what fails and 
 
 ### 6. Evaluate
 
-Call the Skill tool with `erxonxi-evaluate` now and follow it on the phase. This is a tool call, not a reference to remember; where skills are plain files, read its `SKILL.md`. A green test run is step 5, not this step, and reading your own diff again is not a review. Fix the confirmed findings that are inside the phase, and list the rest.
+Call the Skill tool with `erxonxi-evaluate` now and follow it on the phase. This is a tool call, not a reference to remember; where skills are plain files, read its `SKILL.md` and follow it. A green test run is step 5, not this step, and reading your own diff again is not a review. Fix the confirmed findings that are inside the phase, and list the rest.
 
 This step is not optional because the phase was small, the tests passed or you already know of a problem. If the skill cannot be loaded, do not improvise the evaluation: say so, leave the evaluation task unchecked and close as "not evaluated".
 
 ### 7. Present and stop
 
-- Report what changed, the verification command and its real result, the evaluation, and what you could not check.
+- Report what changed, the verification command and its real result, each approved contract checked against the code, the evaluation, and what you could not check.
 - Update the plan: checked tasks, `updated`, `implemented_by` if the project records provenance, **Next step**, and `status: done` after the last phase. The plan ends in one of two states, never in between:
   - **evaluated**: every task of the phase checked, including verify and evaluate; Next step names the following phase, with the open points that do not block in the same line ("Phase 2, after you decide: <points>");
   - **not evaluated**: the evaluate task (and verify, if it is not green) left unchecked; Next step says "Phase N: finish verification/evaluation", so the next run resumes this phase and not the next one.

@@ -1,6 +1,6 @@
 ---
 name: erxonxi-architecture
-description: "Load before creating, moving or wiring a module, use case, endpoint or subscriber in a backend, and before answering where something lives, what a use case or endpoint takes and returns, or how modules and contexts depend on and talk to each other, even for a one-line question. Its answers often differ from common practice."
+description: "Load before creating, moving or wiring a module, use case, endpoint, port or subscriber in a codebase, and before deciding where a piece lives, what a use case or endpoint takes and returns, or how modules and contexts depend on and collaborate, even for a short yes/no design question. Not for generic conceptual explanations (e.g. 'explain hexagonal architecture'). Its answers often differ from common practice."
 ---
 
 # Architecture
@@ -9,7 +9,7 @@ Examples use TypeScript-like notation for illustration only. Apply the shape, no
 
 ## Rule zero
 
-Before creating anything, look at how the project already solves a similar case and copy that pattern (folder tree, names, file shape). The project's existing convention wins over this guide. This guide decides only when the project has no precedent.
+Before creating anything, look at how the project already solves a similar case and copy that pattern (folder tree, names, file shape). An intentional convention of the project wins over this guide, even a different architecture it chose on purpose. Accidental drift or debt that contradicts the project's own architecture (a stray `Manager`, a port in `application/`, business logic in `infrastructure/`) is not a precedent: do not copy it and do not let it spread. This guide decides only when the project has no precedent.
 
 When there is no precedent (a new project or the first module of its kind), what you write now becomes the pattern every later change copies. So load `erxonxi-domain-modeling` before modeling the aggregate and its errors, and `erxonxi-testing` before writing the first test (mothers, handwritten mocks of the ports), not only this guide.
 
@@ -20,7 +20,7 @@ Behavior first: before choosing folders, write each business rule the request st
 ```
 src/contexts/<context>/             # business area: shop, catalog, backoffice, notifications
   <module>/                         # aggregate in plural: users, products, product_reviews
-    domain/                         # aggregate, value objects, events, errors, ports
+    domain/                         # aggregate, value objects, events, ports, errors (one file each)
     application/
       <action>/                     # one folder per use case: create, find, search, rename
         <UseCase>                   # UserCreator, ProductFinder, ProductsSearcher
@@ -33,15 +33,16 @@ tests/                              # mirror of src (see erxonxi-testing)
 
 - Contexts and modules are named with business nouns. The three layers are the only technical names allowed in the path.
 - The module is named after the aggregate, in plural.
+- In class-per-file languages each port, domain error and use case lives in its own file named after it (`UserRepository`, `UserDoesNotExistError`), never bundled in `ports.*` or `errors.*`.
 - The folder and file format (kebab, snake, Pascal) is set by the language or the project. The shape does not change.
 - In flat-package languages (Go) the same idea is compressed: domain in the root package, one package per use case, a `platform` package for adapters.
 
 ## Dependency rule
 
-`infrastructure → application → domain`. Never the other way around.
+`infrastructure → application → domain`. Never the other way around, and never `application → application`.
 
 - `domain` imports only `domain` and the shared kernel. No framework, no ORM, no HTTP, no database driver, no direct clock or randomness (the one exception is the `DomainEvent` base, see `erxonxi-domain-modeling`).
-- `application` imports `domain`. It knows nothing about HTTP, SQL or queues.
+- `application` imports `domain`. It knows nothing about HTTP, SQL or queues. It holds use cases and pure data DTOs only: ports go in `domain/`, and a use case never calls another use case. Logic two use cases share goes to a domain service.
 - `infrastructure` may import all three layers of its own module.
 - Make it machine-checkable: a restricted-imports lint rule, an architecture test or the build's module graph. The error message must say how to fix it ("declare a port in domain and implement it in infrastructure"). If the project has none, propose one.
 
@@ -51,7 +52,7 @@ tests/                              # mirror of src (see erxonxi-testing)
 - Name: agent noun over the aggregate. `UserCreator`, `UserRegistrar`, `ProductRenamer`, `ProductFinder` (finds one, fails if missing), `ProductsSearcher` (lists, or may find nothing), `*Updater`, `*Deleter`, `*Adder`, `*Remover`, `*Incrementer`, `*Sender`, `*Confirmer`. Never `Manager`, `Helper`, a generic `Service` or `UseCaseInterface`.
 - The method is named after the action (`create`, `find`, `search`, `rename`), never `run`, `execute` or `handle`. If the language has its own idiom for callable objects, use it uniformly across the project.
 - It receives its ports through the constructor. No service locators or statics.
-- Input: primitives (or a command/request made of primitives). Output: primitives or a response DTO (`ProductResponse`) next to the use case. It never returns domain objects to the outside.
+- Input: primitives (or a command/request made of primitives). Output: primitives or a response DTO (`ProductResponse`, data only, no methods or callbacks) next to the use case. It never returns domain objects to the outside.
 - Shape of a write: load the aggregate, call a behavior method, save, publish the recorded events.
 
 ```ts
@@ -75,8 +76,9 @@ class UserRegistrar {
 - One controller per action when the framework allows it, named by resource and verb: `ProductsPutController`, `UsersPostController`.
 - They never contain business logic. They never instantiate repositories or use cases: they resolve them from the composition root.
 - The translation from domain error to status code lives here and only here (see erxonxi-domain-modeling, errors).
-- Ids are generated by the client (UUID) and travel in the request (`PUT /products/{id}`), so the write returns nothing. Creating with an id that already exists never overwrites: the same content is a success, different content is an "already exists" error. Having an id is never permission. On a public anonymous endpoint a duplicate answers like a success, so nobody learns what exists.
-- An event subscriber is another entry point: it receives the event and delegates to a use case.
+- Ids are generated by the client (UUID) and travel in the request (`PUT /products/{id}`), so the write returns nothing. Creating with an id that already exists never overwrites: the same content is a success, different content is a named "already exists" error that the edge maps to `409`. Having an id is never permission. On a public anonymous endpoint a duplicate answers like a success, so nobody learns what exists.
+- An event subscriber is another entry point: it lives in `infrastructure/`, receives the event and delegates to a use case.
+- A periodic sweep is an entry point too: it asks a `*Searcher` for the items and calls the use case once per item, so each item has its own transaction and failure.
 
 ## Composition root
 
@@ -87,12 +89,12 @@ class UserRegistrar {
 
 ## Collaboration between contexts
 
-Never import the `domain` or the `infrastructure` of another context: not its repositories, not its aggregates, not its errors. Two valid mechanisms:
+Never import the `domain` or the `infrastructure` of another context: not its repositories, not its aggregates, not its errors, and never re-export one of its errors. Two valid mechanisms:
 
-1. **Domain events** (asynchronous, eventual consistency). Context B subscribes to facts from A and keeps its own copy or projection of what it needs.
-2. **Consumer-owned port** (synchronous, inside a monolith). The consumer declares in its `domain` a port with the name and shape it needs (`CheckoutCatalog` returns `CatalogItem`, not the `Product` aggregate). An adapter in its `infrastructure` implements it by calling a public use case in the provider's `application` and mapping its DTO.
+1. **Domain events** (asynchronous, eventual consistency). The event carries the primitives of that business fact, so context B can react or keep its own copy without calling back to A. This is event-carried state transfer. Keep the payload to the fact, never a dump of the whole aggregate.
+2. **Consumer-owned port** (synchronous, inside a monolith). The consumer declares in its `domain` a port with the name and shape it needs (`CheckoutCatalog` returns `CatalogItem`, not the `Product` aggregate). An adapter in its `infrastructure` named `InProcess*` (`InProcessCheckoutCatalog`, never `Application*`) implements it by calling a public use case in the provider's `application` and mapping its DTO. It holds no business rule and throws no error of its own.
 
-Choose by what the data is for: a decision that needs the current value (a credit limit, stock, a price at payment) takes the port; a listing, a filter or a provider that may be slow takes the copy from events, with its accepted delay stated.
+Choose by what the data is for: a decision that needs the current value (a credit limit, stock, a price at payment) takes the port; a reaction, a listing, a filter or a provider that may be slow takes the events, with the accepted delay stated.
 
 Also:
 
@@ -103,7 +105,7 @@ Also:
 
 ## Shared kernel
 
-- It contains only generic pieces: `AggregateRoot`, `ValueObject`, `DomainEvent`, `EventBus`, `Clock`, `UuidGenerator`, `UnitOfWork`, `Criteria`, `Money`, and identifiers used by several contexts (`UserId`).
+- It contains only generic pieces: `AggregateRoot`, `ValueObject`, `DomainEvent`, `EventBus`, `Clock`, `UuidGenerator`, `UnitOfWork`, `Criteria`, `Money` (see `erxonxi-domain-modeling`), and identifiers used by several contexts (`UserId`).
 - No business rules. If in doubt, do not share it.
 - There is one `shared` per context for what its modules share, distinct from the global shared.
 
@@ -119,7 +121,7 @@ Also:
 | Concept | Stays | Adapts |
 |---|---|---|
 | Port | Declared in `domain`, named by role, no `I` prefix or `Interface` suffix | interface, abstract class, trait or protocol |
-| Adapter | In `infrastructure`, technology as prefix: `PostgresUserRepository`, `InMemoryEventBus` | whatever the framework asks for |
+| Adapter | In `infrastructure`, technology as prefix: `PostgresUserRepository`, `InMemoryEventBus`, `InProcessCheckoutCatalog` | whatever the framework asks for |
 | Use case | One class, one public method | method name per the language's idiom |
 | Layers | Three, dependencies point inward | folders, packages, projects or build modules |
 | Enforcement | Automatic | import lint, architecture test, build graph |
