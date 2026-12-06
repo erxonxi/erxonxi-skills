@@ -125,7 +125,7 @@ Leave `Why:` out rather than inventing it: show the draft and ask the user for t
 
 ### 7. Hand over
 
-Commit only if the user asked. Otherwise propose one commit per convention, holding its check, its tests, its exemption list and its doc. Report: the convention, the rung used, how many entries the exemption list holds and how to retire one (fix the code, delete the entry), or why it stayed as prose.
+Keep each convention's check, tests, exemption list and documentation together. Report the convention, the rung used, how many entries the exemption list holds and how to retire one (fix the code, delete the entry), or why it stayed as prose. The project or harness decides delivery. If publication permissions are unspecified, ask before publishing.
 
 ## Guarding the guards
 

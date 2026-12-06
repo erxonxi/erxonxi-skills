@@ -117,9 +117,9 @@ Rules for parallel work:
 
 - Two slices run in parallel only if they touch disjoint files or modules, their shared contract is agreed, and each can be verified alone. Otherwise they are sequenced.
 - The limit on work in progress is review capacity, not the number of hands. Review and integration are the serial part, and they cap the speed-up.
-- Merge small and often into a single trunk. At the end of each wave, integrate, look at what was learned and re-plan the next wave.
+- Keep integration increments small. At the end of each wave, integrate, look at what was learned and re-plan the next wave.
 - Adding people or agents to a late chain does not shorten it.
-- With coding agents: one slice per agent, in an isolated branch or worktree, with the files it owns, the contract verbatim and the "done when" checks in its brief. Never two agents on the same files, and never more agents than a human can review the same day.
+- Each slice names the files it touches, the agreed contract and its "done when" checks so it can be verified independently.
 
 Done when: wave 0 is small, every slice in the current wave has an owner, and the work in progress fits the review capacity.
 
@@ -169,7 +169,7 @@ One page, three horizons, no dates:
   4. Argue the top three in one sentence each. If the order cannot be argued in a sentence, a scoring formula will not fix it.
 - Later is not a backlog. Prune it every time it is touched. What nobody has defended in three reviews is deleted: if it matters, it comes back.
 - It lives where the team already looks, with a single source of truth, using whatever the tool already calls a bet, a slice, a dependency, a wave and a horizon (a wave is the order of the list or a label, never a new workflow state). The mapping: `resources/techniques.md`.
-- Propose the slices and their order in the conversation first. Create or edit tickets only after the human accepts, and look for duplicates before creating.
+- Agree on the slices and their order before publishing tickets, and look for duplicates before creating. If the project or harness gives no publication permissions, ask first.
 - When the user asks for everything in tickets, slice Now, give Next and Later as lines, and say why in two sentences: detail decays, and the first data will change most of it. If they still want all of it sliced, it is their call.
 
 ## Work that is not a bet

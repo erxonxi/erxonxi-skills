@@ -26,5 +26,5 @@ Report
 ## Rules
 
 - Do not include the author's summary, reasoning, plan discussion or "I think it is fine".
-- One reviewer by default. A second, with a different focus (security, performance, data), only when the change is sensitive.
+- For a sensitive change, name the specific risk the review must cover.
 - The findings are claims. Reproduce or read each one against the code before reporting it, and fix or list the confirmed ones.
