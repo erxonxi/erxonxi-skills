@@ -51,7 +51,7 @@ Keep the approved contracts, affected files and observable checks together. When
 - a check fails and the only way to pass it would be editing the check or its exemption list,
 - the phase turns out larger than one review: stop at the first green point that stands alone and propose the split.
 
-Record the accepted change under Decisions before implementing it.
+If an approved contract cannot hold with the interfaces that exist, leave the affected contract and its producer unchanged. Describe the incompatibility, the viable alternatives and your recommendation. Record the approved decision in the plan before implementing it.
 
 ### 5. Verify
 
