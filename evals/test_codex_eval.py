@@ -57,7 +57,7 @@ class CodexEvalTests(unittest.TestCase):
                         "item": {
                             "id": "c1",
                             "type": "command_execution",
-                            "command": "cat ~/.agents/skills/erxonxi-architecture/SKILL.md",
+                            "command": "cat ~/.agents/skills/forjar-architecture/SKILL.md",
                             "aggregated_output": "# Architecture",
                             "exit_code": 0,
                         },
@@ -89,7 +89,7 @@ class CodexEvalTests(unittest.TestCase):
             ]
         )
         trace = codex_eval.parse_codex_trace(jsonl)
-        self.assertEqual(trace["skill_loads"], ["erxonxi-architecture"])
+        self.assertEqual(trace["skill_loads"], ["forjar-architecture"])
         self.assertEqual(len(trace["commands"]), 2)
         self.assertEqual(trace["agent_messages"], ["Done."])
         self.assertEqual(trace["turns"], 1)
@@ -127,32 +127,32 @@ class CodexEvalTests(unittest.TestCase):
                 "type": "command_execution", "command": f"cat skills/{skill}/SKILL.md", **fields,
             }})
             for skill, fields in [
-                ("erxonxi-evaluate", {"exit_code": 1}),
-                ("erxonxi-infrastructure", {"status": "failed"}),
-                ("erxonxi-plan", {"exit_code": 0}),
-                ("erxonxi-roadmap", {"exit_code": None}),
-                ("erxonxi-testing", {}),
+                ("forjar-evaluate", {"exit_code": 1}),
+                ("forjar-infrastructure", {"status": "failed"}),
+                ("forjar-plan", {"exit_code": 0}),
+                ("forjar-roadmap", {"exit_code": None}),
+                ("forjar-testing", {}),
             ]
         ))
-        self.assertEqual(trace["skill_loads"], ["erxonxi-plan", "erxonxi-roadmap", "erxonxi-testing"])
+        self.assertEqual(trace["skill_loads"], ["forjar-plan", "forjar-roadmap", "forjar-testing"])
         self.assertEqual(trace["commands"][0]["exit_code"], 1)
 
     def test_failed_compound_command_counts_only_skill_content_in_output(self) -> None:
         event = {"type": "item.completed", "item": {
             "type": "command_execution",
-            "command": "cat skills/erxonxi-testing/SKILL.md; git status; cat skills/erxonxi-evaluate/SKILL.md",
-            "aggregated_output": "---\nname: erxonxi-testing\ndescription: Testing\n---\nfatal: not a git repository",
+            "command": "cat skills/forjar-testing/SKILL.md; git status; cat skills/forjar-evaluate/SKILL.md",
+            "aggregated_output": "---\nname: forjar-testing\ndescription: Testing\n---\nfatal: not a git repository",
             "exit_code": 1,
             "status": "failed",
         }}
         trace = codex_eval.parse_codex_trace(json.dumps(event))
-        self.assertEqual(trace["skill_loads"], ["erxonxi-testing"])
+        self.assertEqual(trace["skill_loads"], ["forjar-testing"])
 
     def test_synthesized_tool_payloads_match_real_graders(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             ws = Path(tmp)
             trace = {
-                "skill_loads": ["erxonxi-architecture"],
+                "skill_loads": ["forjar-architecture"],
                 "commands": [{"command": "node --test", "output": "ok", "exit_code": 0}],
                 "subagent_calls": [],
             }
@@ -329,7 +329,7 @@ class CodexEvalTests(unittest.TestCase):
             codex_eval.prepare_codex_home(with_home, with_skills=True)
             codex_eval.prepare_codex_home(without_home, with_skills=False)
 
-            self.assertTrue((with_home / ".agents" / "skills" / "erxonxi-architecture" / "SKILL.md").exists())
+            self.assertTrue((with_home / ".agents" / "skills" / "forjar-architecture" / "SKILL.md").exists())
             self.assertFalse((without_home / ".agents" / "skills").exists())
 
     def test_end_to_end_with_fake_codex_stub_and_score_py(self) -> None:
@@ -358,9 +358,9 @@ if schema:
     print(json.dumps(payload))
 else:
     home = os.environ.get("HOME", "")
-    has_skill = os.path.exists(os.path.join(home, ".agents/skills/erxonxi-architecture/SKILL.md"))
+    has_skill = os.path.exists(os.path.join(home, ".agents/skills/forjar-architecture/SKILL.md"))
     if has_skill:
-        print(json.dumps({{"type": "item.completed", "item": {{"id": "1", "type": "command_execution", "command": f"cat {{home}}/.agents/skills/erxonxi-architecture/SKILL.md", "aggregated_output": "ok", "exit_code": 0}}}}))
+        print(json.dumps({{"type": "item.completed", "item": {{"id": "1", "type": "command_execution", "command": f"cat {{home}}/.agents/skills/forjar-architecture/SKILL.md", "aggregated_output": "ok", "exit_code": 0}}}}))
     msg = "Declare consumer port in runs/domain with InProcess* adapter in runs/infrastructure."
     print(json.dumps({{"type": "item.completed", "item": {{"id": "2", "type": "agent_message", "text": msg}}}}))
     print(json.dumps({{"type": "turn.completed", "usage": {{"input_tokens": 10, "output_tokens": 5}}}}))
@@ -472,50 +472,50 @@ else:
     def test_f6_skill_extraction_braces_loops_and_stdout_immunity(self) -> None:
         self.assertEqual(
             codex_eval.extract_skills_from_command(
-                "/usr/bin/bash -lc 'cat ../home/.agents/skills/erxonxi-{plan,architecture,frontend}/SKILL.md'",
+                "/usr/bin/bash -lc 'cat ../home/.agents/skills/forjar-{plan,architecture,frontend}/SKILL.md'",
                 "",
             ),
-            ["erxonxi-plan", "erxonxi-architecture", "erxonxi-frontend"],
+            ["forjar-plan", "forjar-architecture", "forjar-frontend"],
         )
         self.assertEqual(
             codex_eval.extract_skills_from_command(
-                "cat ../home/.agents/skills/{erxonxi-rule,erxonxi-clean-code}/SKILL.md",
+                "cat ../home/.agents/skills/{forjar-rule,forjar-clean-code}/SKILL.md",
                 "",
             ),
-            ["erxonxi-rule", "erxonxi-clean-code"],
+            ["forjar-rule", "forjar-clean-code"],
         )
         self.assertEqual(
             codex_eval.extract_skills_from_command(
-                "cat ../home/.agents/skills/{erxonxi-rule/SKILL.md,erxonxi-plan/SKILL.md}",
+                "cat ../home/.agents/skills/{forjar-rule/SKILL.md,forjar-plan/SKILL.md}",
                 "",
             ),
-            ["erxonxi-rule", "erxonxi-plan"],
+            ["forjar-rule", "forjar-plan"],
         )
         self.assertEqual(
             codex_eval.extract_skills_from_command(
-                '/usr/bin/bash -lc "pwd; rg --files --hidden -g \'"\'!.git\'"\' | head -120; for s in rule workflow plan; do cat ../home/.agents/skills/erxonxi-"\'$s/SKILL.md; done\'',
+                '/usr/bin/bash -lc "pwd; rg --files --hidden -g \'"\'!.git\'"\' | head -120; for s in rule workflow plan; do cat ../home/.agents/skills/forjar-"\'$s/SKILL.md; done\'',
                 "",
             ),
-            ["erxonxi-rule", "erxonxi-workflow", "erxonxi-plan"],
+            ["forjar-rule", "forjar-workflow", "forjar-plan"],
         )
         self.assertEqual(
             codex_eval.extract_skills_from_command(
-                'for s in rule plan; do cat ../home/.agents/skills/erxonxi-"$s"/SKILL.md; done',
+                'for s in rule plan; do cat ../home/.agents/skills/forjar-"$s"/SKILL.md; done',
                 "",
             ),
-            ["erxonxi-rule", "erxonxi-plan"],
+            ["forjar-rule", "forjar-plan"],
         )
         self.assertEqual(
             codex_eval.extract_skills_from_command(
-                'for f in ../home/.agents/skills/erxonxi-*/SKILL.md; do cat "$f"; done',
-                "---\nname: erxonxi-testing\ndescription: test\n---\nbody\n",
+                'for f in ../home/.agents/skills/forjar-*/SKILL.md; do cat "$f"; done',
+                "---\nname: forjar-testing\ndescription: test\n---\nbody\n",
             ),
-            ["erxonxi-testing"],
+            ["forjar-testing"],
         )
         # Passive listing stdout must NEVER trigger skill loads
         listing_output = (
-            "../home/.agents/skills/erxonxi-roadmap/SKILL.md\n"
-            "../home/.agents/skills/erxonxi-plan/SKILL.md\n"
+            "../home/.agents/skills/forjar-roadmap/SKILL.md\n"
+            "../home/.agents/skills/forjar-plan/SKILL.md\n"
         )
         self.assertEqual(
             codex_eval.extract_skills_from_command(
@@ -526,10 +526,10 @@ else:
         )
         self.assertEqual(
             codex_eval.extract_skills_from_command(
-                "/usr/bin/bash -lc 'cat ../home/.agents/skills/erxonxi-plan/SKILL.md && rg --files --hidden ../home/.agents'",
+                "/usr/bin/bash -lc 'cat ../home/.agents/skills/forjar-plan/SKILL.md && rg --files --hidden ../home/.agents'",
                 listing_output,
             ),
-            ["erxonxi-plan"],
+            ["forjar-plan"],
         )
 
     def test_parse_codex_trace_collab_spawn_agent_and_no_raw_noise(self) -> None:
@@ -583,7 +583,7 @@ else:
                         "item": {
                             "id": "fc1",
                             "type": "file_change",
-                            "path": "skills/erxonxi-roadmap/SKILL.md",
+                            "path": "skills/forjar-roadmap/SKILL.md",
                         },
                     }
                 ),
@@ -593,14 +593,14 @@ else:
                         "item": {
                             "id": "sk1",
                             "type": "skill_load",
-                            "skill": "erxonxi-evaluate",
+                            "skill": "forjar-evaluate",
                         },
                     }
                 ),
             ]
         )
         trace = codex_eval.parse_codex_trace(jsonl)
-        self.assertEqual(trace["skill_loads"], ["erxonxi-evaluate"])
+        self.assertEqual(trace["skill_loads"], ["forjar-evaluate"])
         self.assertEqual(len(trace["subagent_calls"]), 1)
         sub = trace["subagent_calls"][0]
         self.assertEqual(sub["tool"], "spawn_agent")
@@ -810,7 +810,7 @@ else:
     def test_format_readable_trace_head_tail_and_budget(self) -> None:
         long_output = "HEAD_MARKER\n" + ("x" * 2000) + "\nTAIL_SUMMARY: 5 tests passed"
         trace = {
-            "skill_loads": ["erxonxi-plan"],
+            "skill_loads": ["forjar-plan"],
             "subagent_calls": [
                 {
                     "agent_type": "reviewer", "model": "gpt-6.2-astra", "status": "completed",
@@ -833,7 +833,7 @@ else:
             max_chars=4000,
         )
         self.assertLessEqual(len(rendered), 4000)
-        self.assertIn("Skills loaded: erxonxi-plan", rendered)
+        self.assertIn("Skills loaded: forjar-plan", rendered)
         self.assertIn("Subagents launched:", rendered)
         self.assertIn("check diff", rendered)
         self.assertIn("Race in credit handler.", rendered)
@@ -1227,50 +1227,50 @@ with open({str(score_calls)!r}, "a") as fh:
     def test_f6_quoted_braces_xargs_pipeline_and_shell_keywords(self) -> None:
         self.assertEqual(
             codex_eval.extract_skills_from_command(
-                'cat "$HOME/.agents/skills/"{erxonxi-plan,erxonxi-architecture}/SKILL.md',
+                'cat "$HOME/.agents/skills/"{forjar-plan,forjar-architecture}/SKILL.md',
                 "",
             ),
-            ["erxonxi-plan", "erxonxi-architecture"],
+            ["forjar-plan", "forjar-architecture"],
         )
         self.assertEqual(
             codex_eval.extract_skills_from_command(
-                'cat "../home/.agents/skills/erxonxi-"{plan,architecture}/SKILL.md',
+                'cat "../home/.agents/skills/forjar-"{plan,architecture}/SKILL.md',
                 "",
             ),
-            ["erxonxi-plan", "erxonxi-architecture"],
+            ["forjar-plan", "forjar-architecture"],
         )
         self.assertEqual(
             codex_eval.extract_skills_from_command(
-                'cat "../home/.agents/skills/erxonxi-"' + "'plan'/SKILL.md",
+                'cat "../home/.agents/skills/forjar-"' + "'plan'/SKILL.md",
                 "",
             ),
-            ["erxonxi-plan"],
+            ["forjar-plan"],
         )
         listing_output = (
-            "../home/.agents/skills/erxonxi-plan/SKILL.md\n"
-            "../home/.agents/skills/erxonxi-architecture/SKILL.md\n"
+            "../home/.agents/skills/forjar-plan/SKILL.md\n"
+            "../home/.agents/skills/forjar-architecture/SKILL.md\n"
         )
         self.assertEqual(
             codex_eval.extract_skills_from_command(
-                'ls -la "$HOME/.agents/skills/"{erxonxi-plan,erxonxi-architecture}/SKILL.md',
+                'ls -la "$HOME/.agents/skills/"{forjar-plan,forjar-architecture}/SKILL.md',
                 listing_output,
             ),
             [],
         )
-        frontmatter_out = "---\nname: erxonxi-plan\ndescription: plan\n---\nbody\n"
+        frontmatter_out = "---\nname: forjar-plan\ndescription: plan\n---\nbody\n"
         self.assertEqual(
             codex_eval.extract_skills_from_command(
                 "rg --files ../home/.agents/skills | xargs cat",
                 frontmatter_out,
             ),
-            ["erxonxi-plan"],
+            ["forjar-plan"],
         )
         self.assertEqual(
             codex_eval.extract_skills_from_command(
                 "rg --files ../home/.agents/skills | xargs -I{} head -n 20 {}",
                 frontmatter_out,
             ),
-            ["erxonxi-plan"],
+            ["forjar-plan"],
         )
         self.assertEqual(
             codex_eval.extract_skills_from_command(
@@ -1288,17 +1288,17 @@ with open({str(score_calls)!r}, "a") as fh:
         )
         self.assertEqual(
             codex_eval.extract_skills_from_command(
-                "if [ -f ../home/.agents/skills/erxonxi-plan/SKILL.md ]; then echo ok; fi",
+                "if [ -f ../home/.agents/skills/forjar-plan/SKILL.md ]; then echo ok; fi",
                 listing_output,
             ),
             [],
         )
         self.assertEqual(
             codex_eval.extract_skills_from_command(
-                "if [ -f ../home/.agents/skills/erxonxi-plan/SKILL.md ]; then cat ../home/.agents/skills/erxonxi-plan/SKILL.md; fi",
+                "if [ -f ../home/.agents/skills/forjar-plan/SKILL.md ]; then cat ../home/.agents/skills/forjar-plan/SKILL.md; fi",
                 "",
             ),
-            ["erxonxi-plan"],
+            ["forjar-plan"],
         )
 
     def test_timeout_kills_sigterm_ignoring_grandchild_when_parent_exits_on_sigterm(self) -> None:

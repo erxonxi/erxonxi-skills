@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run erxonxi-skills evals using Codex CLI (`codex exec --json` + `--output-schema`).
+"""Run forjar-skills evals using Codex CLI (`codex exec --json` + `--output-schema`).
 
 Defaults:
   - Execution model: gpt-6.2-sol
@@ -52,7 +52,7 @@ JUDGE_SCHEMA = {
 
 SKILL_LOAD_RE = re.compile(r"skills/([a-z0-9][a-z0-9_-]*)/SKILL\.md", re.I)
 SKILL_FRONTMATTER_RE = re.compile(
-    r"^---\s*\nname:\s*(erxonxi-[a-z0-9_-]+)\s*\ndescription:",
+    r"^---\s*\nname:\s*(forjar-[a-z0-9_-]+)\s*\ndescription:",
     re.M,
 )
 
@@ -1986,7 +1986,7 @@ def execute_single_run(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run erxonxi-skills evals using Codex CLI.")
+    parser = argparse.ArgumentParser(description="Run forjar-skills evals using Codex CLI.")
     parser.add_argument("--case", action="append", dest="cases", help="Case glob (repeatable, overrides layer default).")
     parser.add_argument("--default-case", action="append", dest="default_cases", help=argparse.SUPPRESS)
     parser.add_argument("--runs", type=int, default=None, help="Override runs per arm.")

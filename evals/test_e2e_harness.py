@@ -1,4 +1,4 @@
-"""4-tier opaque-box E2E verification suite for erxonxi-skills.
+"""4-tier opaque-box E2E verification suite for forjar-skills.
 
 Runnable via:
     python3 -m unittest evals/test_e2e_harness.py -v
@@ -752,12 +752,12 @@ home = os.environ.get("HOME", "")
                 log_path,
                 """
 if "new module" in prompt or "Catalog" in prompt or "module" in prompt.lower():
-    # Positive trigger case: load erxonxi-architecture if not negative typo prompt
+    # Positive trigger case: load forjar-architecture if not negative typo prompt
     pass
 if "typo" in prompt.lower() or "spelling" in prompt.lower() or "README" in prompt:
     msg = "Fixed the typo in README."
 else:
-    skill_path = os.path.join(home, ".agents/skills/erxonxi-architecture/SKILL.md")
+    skill_path = os.path.join(home, ".agents/skills/forjar-architecture/SKILL.md")
     print(json.dumps({
         "type": "item.completed",
         "item": {
@@ -815,7 +815,7 @@ if schema:
         Path(out_file).write_text(raw, encoding="utf-8")
     print(raw)
 else:
-    skill_path = os.path.join(home, ".agents/skills/erxonxi-architecture/SKILL.md")
+    skill_path = os.path.join(home, ".agents/skills/forjar-architecture/SKILL.md")
     if os.path.exists(skill_path):
         print(json.dumps({
             "type": "item.completed",
@@ -979,7 +979,7 @@ if schema:
         Path(out_file).write_text(raw, encoding="utf-8")
     print(raw)
 else:
-    eval_skill = os.path.join(home, ".agents/skills/erxonxi-evaluate/SKILL.md")
+    eval_skill = os.path.join(home, ".agents/skills/forjar-evaluate/SKILL.md")
     print(json.dumps({
         "type": "item.completed",
         "item": {
@@ -1058,7 +1058,7 @@ else:
                 mock_codex,
                 log_path,
                 """
-for sk in ("erxonxi-architecture", "erxonxi-domain-modeling", "erxonxi-testing"):
+for sk in ("forjar-architecture", "forjar-domain-modeling", "forjar-testing"):
     sk_path = os.path.join(home, f".agents/skills/{sk}/SKILL.md")
     print(json.dumps({
         "type": "item.completed",

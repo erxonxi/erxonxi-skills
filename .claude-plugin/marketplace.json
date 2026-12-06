@@ -1,20 +1,20 @@
 {
-  "name": "erxonxi-skills",
+  "name": "forjar-skills",
   "owner": {
-    "name": "erxonxi",
-    "url": "https://github.com/erxonxi"
+    "name": "forjar-dev",
+    "url": "https://github.com/forjar-dev"
   },
   "metadata": {
     "description": "Language-agnostic engineering skills for coding agents."
   },
   "plugins": [
     {
-      "name": "erxonxi-skills",
+      "name": "forjar-skills",
       "source": "./",
       "description": "Twelve engineering skills: architecture, domain modeling, clean code, testing, infrastructure, frontend, agent workflow, planning, phase implementation, evaluation, convention checks and lean roadmapping.",
       "version": "1.9.0",
       "category": "development",
-      "homepage": "https://github.com/erxonxi/erxonxi-skills",
+      "homepage": "https://github.com/forjar-dev/skills",
       "license": "MIT"
     }
   ]

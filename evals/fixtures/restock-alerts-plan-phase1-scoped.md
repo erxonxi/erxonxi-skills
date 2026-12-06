@@ -42,7 +42,7 @@ Tasks:
 - [ ] `RestockAlertRequester` use case, copying `ProductFinder`
 - [ ] Tests for both cases with a `RestockAlertMother` and a `MockRestockAlertRepository`, copying `ProductFinder.test.js`
 - [ ] Run the verification command and fix what fails
-- [ ] Evaluate and stop: `erxonxi-evaluate`, commit messages, wait for the user
+- [ ] Evaluate and stop: `forjar-evaluate`, commit messages, wait for the user
 
 Done when: `npm run check` is green and both test cases pass.
 
@@ -61,7 +61,7 @@ Tasks:
 - [ ] `RestockAlertEmailSender` use case on the existing `EmailSender` port, copying `OrderConfirmationEmailSender`
 - [ ] Tests for both cases
 - [ ] Run the verification command and fix what fails
-- [ ] Evaluate and stop: `erxonxi-evaluate`, commit messages, wait for the user
+- [ ] Evaluate and stop: `forjar-evaluate`, commit messages, wait for the user
 
 Done when: `npm run check` is green and both test cases pass.
 
