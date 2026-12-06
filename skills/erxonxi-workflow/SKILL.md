@@ -11,17 +11,19 @@ The project's existing way of working wins: its `AGENTS.md`, its docs layout, it
 
 ## The loop
 
-The human decides, the agent executes, the machine judges. Implementation is cheap, so the human's time goes to the decisions and to the checks that make every future change cheaper to judge.
+Product and architecture decisions define the contracts. Verification and review show whether the delivered change meets them.
 
-| Step | Who | Skill | Output |
-|---|---|---|---|
-| What to build, how small, in what order | Human decides, agent proposes | `erxonxi-roadmap` | Bets, slices, waves |
-| **Decide**: how this task is done | Human decides on contracts, agent researches | `erxonxi-plan` | Approved plan with state |
-| **Delegate**: one phase | Agent or its subagents | `erxonxi-implement-phase` | Changes, verified, plan updated |
-| **Evaluate**: did it do the right thing | Checks first, an independent reviewer, then the human on evidence | `erxonxi-evaluate` | Evidence, verified findings, commit or PR text |
-| **Learn**: never correct the same thing twice | Agent, after a correction | `erxonxi-rule` | A check with a shrinking exemption list |
+| Step | Skill | Output |
+|---|---|---|
+| What to build, how small, in what order | `erxonxi-roadmap` | Bets, slices, waves |
+| Decide how this task is done | `erxonxi-plan` | Approved plan with state |
+| Implement a phase | `erxonxi-implement-phase` | Changes, verified, plan updated |
+| Evaluate the outcome | `erxonxi-evaluate` | Evidence and verified findings |
+| Learn from a repeated correction | `erxonxi-rule` | A check with a shrinking exemption list |
 
-Gates: the human approves the plan, reviews each phase and decides every commit, push and merge. Everything between gates is delegated.
+Ask the open questions together before presenting the plan. Use the answers to propose the plan for approval.
+
+The project (for example, its `AGENTS.md`) or the harness decides how work is delegated, reviewed and delivered. If neither specifies publication permissions, ask before publishing.
 
 ## Where each thing lives
 
@@ -68,15 +70,14 @@ Rules:
 - Observable behavior only. No tables, classes, folders or frameworks. Persistence is expressed as "survives a reload".
 - Scenarios in `WHEN` / `THEN`. Unique requirement names, because later changes reference them by name.
 - When extracting specs from existing code: the authority is contracts > implementation > tests > docs, and each behavior is classified as intended and verified, bug, accidental or dead.
-- Several repositories: one specs repository that owns the changes, the same branch named after the change in each affected repo, one PR per repo linked to each other.
+- Across repositories, keep related changes traceable to the same spec.
 
 ## Commits and PRs
 
 - Conventional Commits: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`. Prefer the most specific type (`perf` over `refactor`, `ci` over `build`).
 - Subject in present imperative, lowercase, no trailing period. The body explains the why, not the what.
-- One commit per phase. Refactor and behavior change in separate commits. Changes that only touch the plan are `docs`.
-- Small PRs against a single trunk. Size reference by changed lines: under 10 XS, under 100 S, under 500 M, under 1000 L. Beyond that, split.
-- The agent does not commit, push or merge unless asked: it proposes two or three messages and waits.
+- Keep each phase reviewable on its own. Separate refactoring from behavior changes. Changes that only touch the plan are `docs`.
+- Prefer small reviews. Size reference by changed lines: under 10 XS, under 100 S, under 500 M, under 1000 L. Beyond that, split.
 - Leave a provenance record when the project requires it: tool and model in the plan, the commit trailer or the PR.
 - The PR description carries evidence of what the change does and says what was not checked, written with `erxonxi-evaluate`.
 
@@ -105,4 +106,4 @@ The tooling a new project needs so the agent can verify itself from the first co
 - [ ] Did I read only the docs relevant to this task?
 - [ ] Is every rule that a check could verify a check, not prose?
 - [ ] Did I update the affected docs in the same change?
-- [ ] Did I propose the commit instead of making it without being asked?
+- [ ] Does delivery follow the permissions set for this project?

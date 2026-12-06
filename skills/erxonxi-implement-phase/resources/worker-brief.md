@@ -1,6 +1,6 @@
-# Brief for a subagent that implements a phase
+# Brief for a worker that implements a phase
 
-The subagent knows only what the brief says. Write it so it could do the phase without this conversation, and so its report can be checked against it.
+The worker knows only what the brief says. Write it so it could do the phase without this conversation, and so its report can be checked against it.
 
 ```
 Goal
@@ -26,7 +26,7 @@ Done when
   <the verification command> is green, and <the phase's observable checks>.
 
 Limits
-  - Do not commit, push or open pull requests: the main agent does that after evaluating, if the user allowed it.
+  - Delivery permissions: <what the project or harness authorizes>. If unspecified, ask before publishing.
   - Do not edit checks, their configuration or their exemption lists.
   - Do not change a contract. If one cannot hold, stop and explain.
 
@@ -39,7 +39,7 @@ Report
 
 ## Rules
 
-- One phase per subagent. Parallel subagents only for phases in the same wave, in isolated branches or worktrees, with disjoint "files you own".
+- For parallel phases, identify the disjoint files each phase owns.
 - Paste the contracts, do not summarize them: a summary drifts.
-- Do not include your expected solution beyond the contracts and the pattern to copy. The subagent should follow the code, not your guess.
+- Include the contracts and the pattern to copy. Leave implementation decisions open where the plan does.
 - Treat the report as a claim to verify, not as proof. Steps 5 to 7 of the skill check it.

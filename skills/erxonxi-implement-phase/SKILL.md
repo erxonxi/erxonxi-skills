@@ -1,15 +1,17 @@
 ---
 name: erxonxi-implement-phase
-description: "Implement exactly one phase of an approved plan, yourself or by delegating it to a subagent with a precise brief, then verify, evaluate, update the plan's state and stop for review. Never commits, pushes or merges on its own. Use when the user asks to implement, continue or resume a plan or one of its phases."
+description: "Use when asked to implement, continue or resume a phase of an approved plan. Identify the current phase, keep its contracts, verify its outcome and record the evidence and next step."
 ---
 
 # Implement a phase
 
-One phase per run, then stop. The plan already holds the decisions, so this run only executes and reports. It never decides a contract on its own: if the plan does not hold, it stops and asks.
+Each phase has its own scope, contracts and completion criteria. A change to an approved contract needs a decision before the affected work proceeds.
 
 ## Rule zero
 
 The plan and the project's conventions win over this skill. When the plan says to copy a file, its shape wins over any default from the other skills.
+
+The project or harness decides how work is delegated and delivered. If neither specifies publication permissions, ask before publishing.
 
 ## Steps
 
@@ -26,26 +28,22 @@ Done when you can name the phase, its contracts, its tasks and its "done when".
 
 Read the phase, the files it says to copy and the convention docs listed in the plan's Context. Nothing else at the start. Check the working tree: if it holds unrelated changes, say so before touching anything.
 
-Run the verification command before changing anything. If it is already red, stop and report the failure as existing before the phase. The user chooses: fix it first as a change of its own, go on with it named as known-red in the report, or stop. Never fix, skip or silence it inside the phase.
+Run the verification command before changing anything. Record any pre-existing failure. Resolve the baseline separately or obtain a decision to proceed with that failure recorded before starting the phase. Never fix, skip or silence it inside the phase.
 
-### 3. Decide who implements
+### 3. Define the scope of the phase
 
-- **Yourself**, by default, when the phase is small or you already hold its context.
-- **A subagent** when the phase is self-contained and its brief fits on one screen: it keeps the main context clean for evaluating. Use a model suited to writing code. Write the brief with `resources/worker-brief.md`.
-- **A whole wave in parallel**, only when the user asks for it explicitly. Each phase of the wave is still its own run, by its own subagent, in its own branch or worktree, owning disjoint files, and each is evaluated and stopped on its own. Never more phases than the user can review the same day.
-
-When you delegate, you still own the result: its report is a claim that steps 5 to 7 check.
+Keep the approved contracts, affected files and observable checks together. When handing off a phase, `resources/worker-brief.md` lists the information needed to implement and verify it independently. Phases in the same wave have disjoint files and can each be evaluated on their own.
 
 ### 4. Implement
 
 - Set the plan's `status` to `in-progress` if it was `approved`.
-- Do the tasks in order and check each one in the plan as it is done. The two closing tasks (verify, evaluate and stop) are steps 5 to 7 below.
+- Do the tasks in order and check each one in the plan as it is done. Steps 5 to 7 cover verification, evaluation and the plan update.
 - Minimal, focused changes. Copy the pattern of the neighboring feature.
 - Keep the contracts exactly as approved: names, signatures, event attributes, test case names, copy.
-- Refactors and behavior changes go in separate commits, so propose them separately.
+- Keep refactors and behavior changes separately reviewable.
 - Update the docs the phase affects (data model, HTTP contract, screens) in the same phase.
 
-**Stop and ask** when:
+**Raise a decision** when:
 
 - a task is unclear,
 - a contract cannot hold as written, or the implementation reveals a design problem,
@@ -53,7 +51,7 @@ When you delegate, you still own the result: its report is a claim that steps 5 
 - a check fails and the only way to pass it would be editing the check or its exemption list,
 - the phase turns out larger than one review: stop at the first green point that stands alone and propose the split.
 
-Propose the change to the plan in one message. Continue only after the user accepts it, and record it under Decisions.
+If an approved contract cannot hold with the interfaces that exist, leave the affected contract and its producer unchanged. Describe the incompatibility, the viable alternatives and your recommendation. Record the approved decision in the plan before implementing it.
 
 ### 5. Verify
 
@@ -61,26 +59,23 @@ Run the project's verification command (types, lint, tests). Fix what fails and 
 
 ### 6. Evaluate
 
-Call the Skill tool with `erxonxi-evaluate` now and follow it on the phase. This is a tool call, not a reference to remember; where skills are plain files, read its `SKILL.md` and follow it. A green test run is step 5, not this step, and reading your own diff again is not a review. Fix the confirmed findings that are inside the phase, and list the rest.
+Evaluate the phase against its approved contracts using `erxonxi-evaluate`. A green test run covers verification. Evaluation also covers scope, the required review and evidence. Fix confirmed findings inside the phase and list the rest.
 
 This step is not optional because the phase was small, the tests passed or you already know of a problem. If the skill cannot be loaded, do not improvise the evaluation: say so, leave the evaluation task unchecked and close as "not evaluated".
 
-### 7. Present and stop
+Leave the evaluation task unchecked while a required review is outstanding.
+
+### 7. Record the outcome and next step
 
 - Report what changed, the verification command and its real result, each approved contract checked against the code, the evaluation, and what you could not check.
 - Update the plan: checked tasks, `updated`, `implemented_by` if the project records provenance, **Next step**, and `status: done` after the last phase. The plan ends in one of two states, never in between:
   - **evaluated**: every task of the phase checked, including verify and evaluate; Next step names the following phase, with the open points that do not block in the same line ("Phase 2, after you decide: <points>");
   - **not evaluated**: the evaluate task (and verify, if it is not green) left unchecked; Next step says "Phase N: finish verification/evaluation", so the next run resumes this phase and not the next one.
-- Offer two or three numbered commit messages in the project's convention, each with a type that could fit, so the user can pick one by its number.
-- When the plan lives in issues and the user chose to work through pull requests, that choice is the permission to commit the phase on its linked branch, push it and open the pull request that closes the phase issue. Never merge it.
 - Only if the user corrected you during the phase, list each correction as a candidate for `erxonxi-rule`. Otherwise say nothing about rules.
-
-Then stop. Do not start the next phase, even if it is small, until the user asks.
 
 ## What is not done
 
-- More than one phase in a run. A wave the user asked for is several runs, not one.
-- Committing, pushing or merging without being asked, or merging at all.
+- Expanding the agreed scope or bypassing the project's delivery protections.
 - Changing a contract, a test name or the copy silently.
 - Editing a check, its configuration or its exemption list so the change passes.
 - Reporting a check as passed that was not run.
@@ -92,5 +87,5 @@ Then stop. Do not start the next phase, even if it is small, until the user asks
 - [ ] If I delegated, did the brief carry the contracts verbatim and the files owned?
 - [ ] Are the contracts exactly as approved?
 - [ ] Is the verification command green, and did I check the "done when"?
-- [ ] Did I evaluate the phase, with an independent review and evidence?
-- [ ] Is the plan updated, and did I stop with commit proposals?
+- [ ] Did I evaluate the phase at the required review level and record the evidence?
+- [ ] Does the plan show what is complete and what comes next?

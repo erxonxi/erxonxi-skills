@@ -54,11 +54,10 @@ After choosing mechanisms, send a single message with only what the project cann
 
 - each dependency a mechanism needs,
 - each pair of declared statements in conflict,
-- each disputed finding, and each stale or drift finding with thin evidence,
-- whether to commit each convention as soon as it is done. Many conventions often touch the same configuration file, and splitting them into separate commits afterwards is rarely possible.
+- each disputed finding, and each stale or drift finding with thin evidence.
 
-For each item give the options, the evidence (counts, trend, an example file) and your recommendation. Conventions that depend on no answer go ahead without waiting. After the answer, ask nothing more until the report: a declined item is skipped, and a declined dependency moves its convention to a lower rung.
+For each item give the options, the evidence (counts, trend, an example file) and your recommendation. Conventions with sufficient evidence can proceed independently. Skip declined items and use a lower rung when a dependency is declined.
 
 ## Big runs
 
-When there are dozens of conventions, land first what every check will share: where checks are tested, how exemptions are stored and the test that keeps exemption lists shrinking. Then split the remaining work by area among subagents, each owning distinct configuration and exemption files.
+When there are dozens of conventions, establish what every check will share first: where checks are tested, how exemptions are stored and the test that keeps exemption lists shrinking. Areas with disjoint configuration and exemption files can then be checked independently.

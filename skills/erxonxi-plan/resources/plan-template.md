@@ -47,7 +47,7 @@ Tasks:
 
 - [ ] <task>, copying `<existing file or class>`
 - [ ] Run the verification command and fix what fails
-- [ ] Evaluate and stop: `erxonxi-evaluate`, commit messages, wait for the user
+- [ ] Evaluate the approved contracts, review and evidence, then update the next step
 
 Done when: <observable check>
 
@@ -66,7 +66,7 @@ Wave 1, with Phase 4. Blocked by: Phase 2.
 Phase 1: <name>.
 ```
 
-Every delivery phase has a `Review:` line: `independent, strong model` when it touches money, personal data, authentication, concurrency, a migration or deletes data (say which); `independent` for the first piece of its kind, a contract change or a new collaboration between contexts; `self` for a phase that copies an existing neighbor or changes no behavior (name the neighbor). A spike has none. A phase gets a `Wave` line only when the plan has phases that can run at the same time, and a `Blocked by` line only for a hard dependency. A plan whose phases run one after another has neither.
+Every delivery phase has a `Review:` line. Use the risk levels in `SKILL.md` and name the risk or the existing neighbor that justifies the level. A spike has none. A phase gets a `Wave` line only when the plan has phases that can run at the same time, and a `Blocked by` line only for a hard dependency. A plan whose phases run one after another has neither.
 
 ## Updating it
 
