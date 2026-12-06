@@ -20,7 +20,7 @@ A change with no behavior in it (docs, configuration, a rename) takes a short pa
 ### 1. Gather what the change promised
 
 - The plan phase: its contracts and its "done when". Without a plan, the task as the user stated it.
-- The diff of this change only. While nothing is committed: the working tree against `HEAD`, new files included. When the change was committed on its own branch: against the commit where it started. Never against an older base that mixes in earlier phases. If the workspace declares Git unavailable, review the supplied diff or available files. State which comparison remains unverified in the PR and leave Git metadata alone.
+- The diff of this change only. While nothing is committed: the working tree against `HEAD`, new files included. When the change was committed on its own branch: against the commit where it started. Never against an older base that mixes in earlier phases. If a comparison is unavailable, review the supplied diff or available files and leave Git metadata alone.
 - The verification command, from `AGENTS.md` or the project configuration.
 
 Done when you can state what the change was supposed to do, in one sentence, and against which base.
@@ -29,7 +29,7 @@ Done when you can state what the change was supposed to do, in one sentence, and
 
 Run the verification command. Record the exact command and its real result. Fix what fails and run it again, or stop and report.
 
-A green check is the only thing that counts as verified. Reading code and thinking it works is not verification. A check or command the environment prevented from running (a test suite, `git`) is listed under what you could not check, with the command and its exact error. It is not a finding of the change, and it is not verified, so the verdict cannot be plain "Ready."
+A green check is the only thing that counts as verified. For a missing prerequisite, try the relevant read-only check once when permitted. Record the command (for example, `git diff HEAD`), its actual diagnostic, and the coverage lost in the report and any requested PR text. If the command is prohibited, record it as unrun and quote the restriction. An environment limitation is an open point.
 
 Done when the verification command is green, or the failure is reported as it is.
 
