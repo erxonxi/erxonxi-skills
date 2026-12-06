@@ -21,7 +21,7 @@ Work with what the project already runs: its type checker, linters, test runner,
 | Property | Meaning |
 |---|---|
 | Complete | It covers the whole convention, not a convenient part of it. |
-| Precise | It never fires on correct code. If deciding needs judgment (is this an aggregate? is this an entry point?), it is not a check: the convention stays as prose. How hard the check is to write does not matter. |
+| Precise | It never fires on correct code. If a check has to judge whether a comment explains the intent well, the convention stays as prose: the tool cannot decide that reliably. How hard the check is to write does not matter. |
 | Loud | It is an error. Agents treat warnings as noise. |
 | Helpful | Its message tells the reader what to write instead and where the convention is explained. |
 | Fair to old code | Code that broke the convention before today is listed as exempt. The list can lose entries, never gain them without the user's yes. |
@@ -32,15 +32,15 @@ Work with what the project already runs: its type checker, linters, test runner,
 
 ### 1. Write the convention card
 
-Before touching any configuration, write down:
+Before touching any configuration, capture the convention, its scope, any allowed exceptions, its reason if known, and real code that follows and breaks it. For example:
 
 ```
-Rule        what code must or must not do, as one imperative sentence
-Scope       folders, layers, file types it applies to
-Exceptions  the ones the user or the docs allow, if any
-Reason      why the team wants it, if anyone said
-Follows     a real snippet that respects it
-Breaks      a real snippet that violates it (after a correction: your first version)
+Convention  Set an explicit expiry on every cache write.
+Applies to  Calls to cache.set in src/catalog/.
+Allowed     None, according to the team's cache guide.
+Why         Catalog entries must not remain stale indefinitely.
+Follows     cache.set(key, product, { ttlSeconds: 300 })
+Breaks      cache.set(key, product)
 ```
 
 If the convention has two readings or the scope is fuzzy, ask, in one message, with your recommended reading.

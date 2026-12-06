@@ -55,8 +55,10 @@ The skills define engineering criteria. The project or harness decides how to de
 
 - [PHILOSOPHY.md](PHILOSOPHY.md): the reasoning behind the skills, the default choices and what is deliberately avoided. Spanish version: [FILOSOFIA.md](FILOSOFIA.md).
 - [AGENTS-snippet.md](AGENTS-snippet.md): a short always-on version to paste into a global `AGENTS.md` or `CLAUDE.md`.
-- [evals/](evals/README.md): an eval suite for `claude plugin eval` that checks the skills fire on the right requests and change the answer compared with the same model without them, from design questions to small runs on a synthetic repository.
+- [evals/](evals/README.md): the cases I use to check that each skill fires when it should. No published numbers yet: this is my judgment, so argue with it. An open benchmark comes next.
 
 ## License
 
 [MIT](LICENSE)
+
+Much of the architecture and code side of this I learned from [Codely](https://github.com/CodelyTV). Thank you.
