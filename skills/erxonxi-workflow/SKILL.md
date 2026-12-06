@@ -21,7 +21,9 @@ The human decides, the agent executes, the machine judges. Implementation is che
 | **Evaluate**: did it do the right thing | Checks first, an independent reviewer, then the human on evidence | `erxonxi-evaluate` | Evidence, verified findings, commit or PR text |
 | **Learn**: never correct the same thing twice | Agent, after a correction | `erxonxi-rule` | A check with a shrinking exemption list |
 
-Gates: the human approves the plan, reviews each phase and decides every commit, push and merge. Everything between gates is delegated.
+Ask the open questions together before presenting the plan. Use the answers to propose the plan for approval.
+
+In an interactive session, the human approves the plan, reviews each phase and decides when to commit, push and merge. When the project's `AGENTS.md` delegates delivery, the human decides product and architecture. The worker carries out the authorized delivery steps without asking again for each commit.
 
 ## Where each thing lives
 
@@ -76,7 +78,7 @@ Rules:
 - Subject in present imperative, lowercase, no trailing period. The body explains the why, not the what.
 - One commit per phase. Refactor and behavior change in separate commits. Changes that only touch the plan are `docs`.
 - Small PRs against a single trunk. Size reference by changed lines: under 10 XS, under 100 S, under 500 M, under 1000 L. Beyond that, split.
-- The agent does not commit, push or merge unless asked: it proposes two or three messages and waits.
+- By default, propose two or three commit messages and wait. For delegated delivery, follow the PR and auto-merge permissions for the assignment as described in `erxonxi-implement-phase`.
 - Leave a provenance record when the project requires it: tool and model in the plan, the commit trailer or the PR.
 - The PR description carries evidence of what the change does and says what was not checked, written with `erxonxi-evaluate`.
 
@@ -105,4 +107,4 @@ The tooling a new project needs so the agent can verify itself from the first co
 - [ ] Did I read only the docs relevant to this task?
 - [ ] Is every rule that a check could verify a check, not prose?
 - [ ] Did I update the affected docs in the same change?
-- [ ] Did I propose the commit instead of making it without being asked?
+- [ ] Did I follow the project's delivery permissions or stop with commit proposals?

@@ -1,6 +1,6 @@
 ---
 name: erxonxi-implement-phase
-description: "Implement exactly one phase of an approved plan, yourself or by delegating it to a subagent with a precise brief, then verify, evaluate, update the plan's state and stop for review. Never commits, pushes or merges on its own. Use when the user asks to implement, continue or resume a plan or one of its phases."
+description: "Use when asked to implement, continue or resume one phase of an approved plan. Verify, evaluate and update the plan. Stop with commit proposals by default. Open a PR and enable auto-merge only as authorized by the project's AGENTS.md or the assignment."
 ---
 
 # Implement a phase
@@ -65,14 +65,17 @@ Call the Skill tool with `erxonxi-evaluate` now and follow it on the phase. This
 
 This step is not optional because the phase was small, the tests passed or you already know of a problem. If the skill cannot be loaded, do not improvise the evaluation: say so, leave the evaluation task unchecked and close as "not evaluated".
 
-### 7. Present and stop
+If the project's reviewer works from a PR, open the authorized PR for that review and leave the evaluation task unchecked until the findings return. Apply any fixes to the same PR.
+
+### 7. Deliver the phase and stop
 
 - Report what changed, the verification command and its real result, each approved contract checked against the code, the evaluation, and what you could not check.
 - Update the plan: checked tasks, `updated`, `implemented_by` if the project records provenance, **Next step**, and `status: done` after the last phase. The plan ends in one of two states, never in between:
   - **evaluated**: every task of the phase checked, including verify and evaluate; Next step names the following phase, with the open points that do not block in the same line ("Phase 2, after you decide: <points>");
   - **not evaluated**: the evaluate task (and verify, if it is not green) left unchecked; Next step says "Phase N: finish verification/evaluation", so the next run resumes this phase and not the next one.
-- Offer two or three numbered commit messages in the project's convention, each with a type that could fit, so the user can pick one by its number.
-- When the plan lives in issues and the user chose to work through pull requests, that choice is the permission to commit the phase on its linked branch, push it and open the pull request that closes the phase issue. Never merge it.
+- In an interactive session, leave the phase uncommitted by default. Offer two or three numbered commit messages in the project's convention and stop for the user's choice.
+- When the project's `AGENTS.md` or the assignment authorizes a PR, commit the phase on its branch, push it and open or update the PR. For a plan in issues, choosing to work through PRs authorizes this delivery on the linked branch with a PR that closes the phase issue.
+- Enable auto-merge only when the project or the assignment also authorizes it and the phase is ready. Respect any narrower instruction for this PR. Leave required reviews and checks in force and report the PR link and its auto-merge status.
 - Only if the user corrected you during the phase, list each correction as a candidate for `erxonxi-rule`. Otherwise say nothing about rules.
 
 Then stop. Do not start the next phase, even if it is small, until the user asks.
@@ -80,7 +83,7 @@ Then stop. Do not start the next phase, even if it is small, until the user asks
 ## What is not done
 
 - More than one phase in a run. A wave the user asked for is several runs, not one.
-- Committing, pushing or merging without being asked, or merging at all.
+- Publishing without authorization, merging manually or bypassing required checks, reviews or branch protections.
 - Changing a contract, a test name or the copy silently.
 - Editing a check, its configuration or its exemption list so the change passes.
 - Reporting a check as passed that was not run.
@@ -93,4 +96,4 @@ Then stop. Do not start the next phase, even if it is small, until the user asks
 - [ ] Are the contracts exactly as approved?
 - [ ] Is the verification command green, and did I check the "done when"?
 - [ ] Did I evaluate the phase, with an independent review and evidence?
-- [ ] Is the plan updated, and did I stop with commit proposals?
+- [ ] Is the plan updated, and did I stop after the authorized delivery or commit proposals?

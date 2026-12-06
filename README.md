@@ -40,10 +40,10 @@ In the Claude app, go to Customize → Plugins → Add → Add marketplace, ente
 | `erxonxi-clean-code` | Naming, functions, classes, smells and refactorings, design patterns, simple design |
 | `erxonxi-infrastructure` | Adapters, event bus, retries and dead letters, transactions, outbox and inbox, caching, projections, schema |
 | `erxonxi-frontend` | How much architecture a client needs, components, state, UI tests, CSS architecture, accessibility |
-| `erxonxi-workflow` | The map: the decide, delegate, evaluate loop and which skill runs each step, agent memory layers, specs, commits, project scaffolding |
+| `erxonxi-workflow` | The decide, delegate, evaluate loop, product and architecture questions before planning, delivery permissions, agent memory, specs and scaffolding |
 | `erxonxi-plan` | Research with cheap subagents, then an approved plan: decisions, vertical phases with public contracts, waves for parallel work, saved with its state in a file or in issues |
-| `erxonxi-implement-phase` | One phase per run, yourself or delegated with a precise brief, verified, plan state updated, then a stop for review. Never commits on its own |
-| `erxonxi-evaluate` | Judging a change by its results: verification command, contracts against the diff, an independent review without the author's conclusion, before/after evidence, commit or PR text that says what was not checked |
+| `erxonxi-implement-phase` | One verified phase per run, plan updated, then commit proposals or a PR with auto-merge only when authorized |
+| `erxonxi-evaluate` | Review of completed changes against their contracts, independent review by a subagent or external reviewer, before/after evidence and unverified checks in the PR |
 | `erxonxi-rule` | Turning a convention into a check that fails in seconds: the lowest mechanism that covers it completely and precisely, an exemption list for old code that only shrinks, seen failing then passing, a short doc for the why. Also harvests the conventions a repository already follows |
 | `erxonxi-roadmap` | Lean and agile planning without bureaucracy, for any ticket tool: bets with a hypothesis, MVP cut, vertical slices, dependencies, waves of parallel work, instrumentation, iterating on data |
 

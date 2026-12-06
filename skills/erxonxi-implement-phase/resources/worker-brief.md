@@ -1,6 +1,6 @@
-# Brief for a subagent that implements a phase
+# Brief for a worker that implements a phase
 
-The subagent knows only what the brief says. Write it so it could do the phase without this conversation, and so its report can be checked against it.
+The worker knows only what the brief says. Write it so it could do the phase without this conversation, and so its report can be checked against it.
 
 ```
 Goal
@@ -26,7 +26,8 @@ Done when
   <the verification command> is green, and <the phase's observable checks>.
 
 Limits
-  - Do not commit, push or open pull requests: the main agent does that after evaluating, if the user allowed it.
+  - Delivery owner: <worker or main agent, from the project's AGENTS.md or the assignment>.
+  - By default, return the changes uncommitted. If you own an authorized PR, commit the phase, push the branch and open the PR at the project's review step. Enable auto-merge only if also authorized for this PR and the phase is ready. Never merge manually or bypass checks or reviews.
   - Do not edit checks, their configuration or their exemption lists.
   - Do not change a contract. If one cannot hold, stop and explain.
 
@@ -35,6 +36,7 @@ Report
   - the verification command and its real output, trimmed
   - what you could not check, and why
   - anything that contradicts the plan or the docs
+  - the PR link and auto-merge status if you opened one
 ```
 
 ## Rules
