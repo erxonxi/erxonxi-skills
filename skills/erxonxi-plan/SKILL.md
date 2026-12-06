@@ -35,9 +35,9 @@ Done when you know which files the change touches, which existing feature to cop
 
 ### 3. Ask once
 
-Group open questions in one round, each with the option you recommend and why in one line. Ask only what changes a contract or a phase and cannot be read from the code or the docs, and nothing the user already decided. Never ask about the plan itself (its language, where it is saved, how fine the phases are): decide that from the project and say what you chose.
+Group the open questions into one round of at most five. Ask one product or architecture decision per question, with a recommended option and a reason. Ask only what changes a contract or a phase and cannot be read from the code or the docs, and nothing the user already decided. Never ask about the plan itself (its language, where it is saved, how fine the phases are): decide that from the project and say what you chose.
 
-Resolve questions that change a contract or phase before presenting the plan.
+While a decision changes a contract or the order of delivery, present the open questions on their own. Propose the affected phases and contracts once those decisions are settled.
 
 Done when nothing that changes a contract or a phase is still open.
 
