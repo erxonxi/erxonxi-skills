@@ -52,7 +52,7 @@ Why: propagating `Result`/`Either` through every layer costs more than it brings
 
 ### 7. Contexts do not touch each other's insides
 
-A context never imports another's domain or infrastructure. They collaborate through events, or through a port that the consumer declares with the shape it needs and that a thin `InProcess*` adapter maps to a public use case of the provider (see `erxonxi-architecture`). Each context has its own view of a foreign concept and copies the data it needs to remember at the moment of the fact. The shared kernel is tiny and contains no rules.
+A context never imports another's domain or infrastructure. They collaborate through events, or through a port that the consumer declares with the shape it needs and that a thin `InProcess*` adapter maps to a public use case of the provider (see `forjar-architecture`). Each context has its own view of a foreign concept and copies the data it needs to remember at the moment of the fact. The shared kernel is tiny and contains no rules.
 
 Why: it is what allows a context to change, be extracted or be rewritten without dragging the others along. For that same reason duplication between contexts is accepted: two identical pieces that represent different concepts will change for different reasons.
 
@@ -173,18 +173,18 @@ Points where several reasonable options exist and this is the chosen one. They a
 
 | Skill | When it is loaded |
 |---|---|
-| `erxonxi-architecture` | Create or reorganize a project, module, use case or endpoint. Decide where a file goes |
-| `erxonxi-domain-modeling` | Design aggregates, value objects, events, errors, repositories or queries |
-| `erxonxi-testing` | Write or review tests, choose level, prepare data and doubles |
-| `erxonxi-clean-code` | Name things, write functions and classes, refactor, decide whether a pattern is justified |
-| `erxonxi-infrastructure` | Repositories, event bus, transactions, cache, projections, schema |
-| `erxonxi-frontend` | Components, state, styles, how much architecture to put in the client |
-| `erxonxi-workflow` | Organize how an agent works on a project: the loop, memory layers, `AGENTS.md`, specs, commits, scaffolding |
-| `erxonxi-plan` | Plan a non-trivial task: research, decisions, phases with contracts, waves |
-| `erxonxi-implement-phase` | Implement, continue or resume one phase of a plan |
-| `erxonxi-evaluate` | A phase or change is done: checks, contracts, independent review, evidence, commit or PR text |
-| `erxonxi-rule` | After a correction, or to enforce a convention: turn it into a check with a shrinking exemption list |
-| `erxonxi-roadmap` | Build or review a roadmap, split a plan into tickets, order and parallelize work, scope an MVP, decide after a release |
+| `forjar-architecture` | Create or reorganize a project, module, use case or endpoint. Decide where a file goes |
+| `forjar-domain-modeling` | Design aggregates, value objects, events, errors, repositories or queries |
+| `forjar-testing` | Write or review tests, choose level, prepare data and doubles |
+| `forjar-clean-code` | Name things, write functions and classes, refactor, decide whether a pattern is justified |
+| `forjar-infrastructure` | Repositories, event bus, transactions, cache, projections, schema |
+| `forjar-frontend` | Components, state, styles, how much architecture to put in the client |
+| `forjar-workflow` | Organize how an agent works on a project: the loop, memory layers, `AGENTS.md`, specs, commits, scaffolding |
+| `forjar-plan` | Plan a non-trivial task: research, decisions, phases with contracts, waves |
+| `forjar-implement-phase` | Implement, continue or resume one phase of a plan |
+| `forjar-evaluate` | A phase or change is done: checks, contracts, independent review, evidence, commit or PR text |
+| `forjar-rule` | After a correction, or to enforce a convention: turn it into a check with a shrinking exemption list |
+| `forjar-roadmap` | Build or review a roadmap, split a plan into tickets, order and parallelize work, scope an MVP, decide after a release |
 
 All of them start with the same rule: the project's intentional convention wins (accidental drift does not), and the skill decides only when there is no precedent.
 

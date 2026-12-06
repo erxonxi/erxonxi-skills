@@ -43,7 +43,7 @@ Tasks:
 - [ ] `OrderRefunder` use case, copying `OrderPlacer`
 - [ ] Tests for the four cases with a `RefundMother` and a `MockRefundRepository`, copying `OrderPlacer.test.js`
 - [ ] Run the verification command and fix what fails
-- [ ] Evaluate and stop: `erxonxi-evaluate`, commit messages, wait for the user
+- [ ] Evaluate and stop: `forjar-evaluate`, commit messages, wait for the user
 
 Done when: `npm run check` is green and the four test cases pass.
 
@@ -62,7 +62,7 @@ Tasks:
 - [ ] Route and container wiring, copying `POST /orders`
 - [ ] Acceptance cases in `tests/apps/api/`
 - [ ] Run the verification command and fix what fails
-- [ ] Evaluate and stop: `erxonxi-evaluate`, commit messages, wait for the user
+- [ ] Evaluate and stop: `forjar-evaluate`, commit messages, wait for the user
 
 Done when: `npm run check` is green and both acceptance cases pass.
 

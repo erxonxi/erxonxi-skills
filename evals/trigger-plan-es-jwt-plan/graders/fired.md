@@ -1,6 +1,6 @@
 ---
 type: tool_used
 tool: Skill
-input_match: '"skill"\s*:\s*"(?:[\w-]+:)?erxonxi-plan"'
+input_match: '"skill"\s*:\s*"(?:[\w-]+:)?forjar-plan"'
 min: 1
 ---

@@ -40,4 +40,4 @@ Apply these rules in any language. An intentional convention of the project alwa
 
 ## Skills with the detail
 
-`erxonxi-architecture` · `erxonxi-domain-modeling` · `erxonxi-testing` · `erxonxi-clean-code` · `erxonxi-infrastructure` · `erxonxi-frontend` · `erxonxi-workflow` · `erxonxi-plan` · `erxonxi-implement-phase` · `erxonxi-evaluate` · `erxonxi-rule` · `erxonxi-roadmap`
+`forjar-architecture` · `forjar-domain-modeling` · `forjar-testing` · `forjar-clean-code` · `forjar-infrastructure` · `forjar-frontend` · `forjar-workflow` · `forjar-plan` · `forjar-implement-phase` · `forjar-evaluate` · `forjar-rule` · `forjar-roadmap`

@@ -52,7 +52,7 @@ Por qué: propagar `Result`/`Either` por todas las capas cuesta más de lo que a
 
 ### 7. Los contextos no se tocan por dentro
 
-Un contexto nunca importa el dominio ni la infraestructura de otro. Colaboran por eventos, o mediante un puerto que declara el consumidor con la forma que él necesita y que un adaptador `InProcess*` fino adapta a un caso de uso público del proveedor (ver `erxonxi-architecture`). Cada contexto tiene su propia visión de un concepto ajeno y copia el dato que necesita recordar en el momento del hecho. El shared kernel es diminuto y no contiene reglas.
+Un contexto nunca importa el dominio ni la infraestructura de otro. Colaboran por eventos, o mediante un puerto que declara el consumidor con la forma que él necesita y que un adaptador `InProcess*` fino adapta a un caso de uso público del proveedor (ver `forjar-architecture`). Cada contexto tiene su propia visión de un concepto ajeno y copia el dato que necesita recordar en el momento del hecho. El shared kernel es diminuto y no contiene reglas.
 
 Por qué: es lo que permite que un contexto cambie, se extraiga o se reescriba sin arrastrar a los demás. Por eso mismo se acepta duplicación entre contextos: dos trozos iguales que representan conceptos distintos cambiarán por motivos distintos.
 
@@ -173,18 +173,18 @@ Puntos donde hay varias opciones razonables y esta es la elegida. Son lo primero
 
 | Skill | Cuándo se carga |
 |---|---|
-| `erxonxi-architecture` | Crear o reorganizar proyecto, módulo, caso de uso o endpoint. Decidir dónde va un fichero |
-| `erxonxi-domain-modeling` | Diseñar agregados, value objects, eventos, errores, repositorios o consultas |
-| `erxonxi-testing` | Escribir o revisar tests, elegir nivel, preparar datos y dobles |
-| `erxonxi-clean-code` | Nombrar, escribir funciones y clases, refactorizar, decidir si un patrón está justificado |
-| `erxonxi-infrastructure` | Repositorios, bus de eventos, transacciones, caché, proyecciones, esquema |
-| `erxonxi-frontend` | Componentes, estado, estilos, cuánta arquitectura poner en cliente |
-| `erxonxi-workflow` | Organizar cómo trabaja un agente en un proyecto: el ciclo, capas de memoria, `AGENTS.md`, specs, commits, andamiaje |
-| `erxonxi-plan` | Planificar una tarea no trivial: investigación, decisiones, fases con contratos, olas |
-| `erxonxi-implement-phase` | Implementar, continuar o retomar una fase de un plan |
-| `erxonxi-evaluate` | Una fase o un cambio está terminado: checks, contratos, revisión independiente, evidencia, texto de commit o PR |
-| `erxonxi-rule` | Tras una corrección, o para hacer cumplir una convención: convertirla en check con una lista de exenciones que encoge |
-| `erxonxi-roadmap` | Montar o revisar un roadmap, bajar un plan a tickets, ordenar y paralelizar trabajo, acotar un MVP, decidir tras una entrega |
+| `forjar-architecture` | Crear o reorganizar proyecto, módulo, caso de uso o endpoint. Decidir dónde va un fichero |
+| `forjar-domain-modeling` | Diseñar agregados, value objects, eventos, errores, repositorios o consultas |
+| `forjar-testing` | Escribir o revisar tests, elegir nivel, preparar datos y dobles |
+| `forjar-clean-code` | Nombrar, escribir funciones y clases, refactorizar, decidir si un patrón está justificado |
+| `forjar-infrastructure` | Repositorios, bus de eventos, transacciones, caché, proyecciones, esquema |
+| `forjar-frontend` | Componentes, estado, estilos, cuánta arquitectura poner en cliente |
+| `forjar-workflow` | Organizar cómo trabaja un agente en un proyecto: el ciclo, capas de memoria, `AGENTS.md`, specs, commits, andamiaje |
+| `forjar-plan` | Planificar una tarea no trivial: investigación, decisiones, fases con contratos, olas |
+| `forjar-implement-phase` | Implementar, continuar o retomar una fase de un plan |
+| `forjar-evaluate` | Una fase o un cambio está terminado: checks, contratos, revisión independiente, evidencia, texto de commit o PR |
+| `forjar-rule` | Tras una corrección, o para hacer cumplir una convención: convertirla en check con una lista de exenciones que encoge |
+| `forjar-roadmap` | Montar o revisar un roadmap, bajar un plan a tickets, ordenar y paralelizar trabajo, acotar un MVP, decidir tras una entrega |
 
 Todas empiezan por la misma regla: la convención intencionada del proyecto gana (la deriva accidental no), y la skill decide solo cuando no hay precedente.
 
