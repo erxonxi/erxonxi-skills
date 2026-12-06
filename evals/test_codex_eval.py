@@ -137,6 +137,17 @@ class CodexEvalTests(unittest.TestCase):
         self.assertEqual(trace["skill_loads"], ["erxonxi-plan", "erxonxi-roadmap", "erxonxi-testing"])
         self.assertEqual(trace["commands"][0]["exit_code"], 1)
 
+    def test_failed_compound_command_counts_only_skill_content_in_output(self) -> None:
+        event = {"type": "item.completed", "item": {
+            "type": "command_execution",
+            "command": "cat skills/erxonxi-testing/SKILL.md; git status; cat skills/erxonxi-evaluate/SKILL.md",
+            "aggregated_output": "---\nname: erxonxi-testing\ndescription: Testing\n---\nfatal: not a git repository",
+            "exit_code": 1,
+            "status": "failed",
+        }}
+        trace = codex_eval.parse_codex_trace(json.dumps(event))
+        self.assertEqual(trace["skill_loads"], ["erxonxi-testing"])
+
     def test_synthesized_tool_payloads_match_real_graders(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             ws = Path(tmp)

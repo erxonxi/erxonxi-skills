@@ -1053,12 +1053,15 @@ def parse_codex_trace(jsonl_text: str) -> dict[str, Any]:
                     "status": item.get("status"),
                 }
             )
-            if exit_code in (0, None) and item.get("status") != "failed":
-                for skill_name in extract_skills_from_command(cmd, output):
-                    sig = (item_id, skill_name)
-                    if sig not in seen_skill_events:
-                        seen_skill_events.add(sig)
-                        skill_loads.append(skill_name)
+            candidates = extract_skills_from_command(cmd, output)
+            if exit_code not in (0, None) or item.get("status") == "failed":
+                visible = {match.group(1) for match in SKILL_FRONTMATTER_RE.finditer(output)}
+                candidates = [name for name in candidates if name in visible]
+            for skill_name in candidates:
+                sig = (item_id, skill_name)
+                if sig not in seen_skill_events:
+                    seen_skill_events.add(sig)
+                    skill_loads.append(skill_name)
             if _runs_codex_exec(cmd):
                 subagent_calls.append({"source": "command_execution", "command": cmd})
         elif itype == "file_change":
