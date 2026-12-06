@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: repo-plan-subscriptions-proration-evolution
+tags: [procedure, plan, repo, goal-1, goal-3, goal-5, goal-6]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: >
+    Billing is piloting mid-cycle upgrades for monthly subscriptions. For this pilot all switches are to a more expensive active plan in the same currency. Use the server's UTC date and the current calendar month. The upgrade day belongs to the new plan.
+    Credit the unused days at the old price the subscriber actually agreed to, and charge those days at the new plan's current price. Split each full price across elapsed and remaining days, with ties going to elapsed days. Show what happens halfway through a 30-day month at 1,001 and 1,602 cents.
+    Only one of two upgrades based on the same version may take effect. The account summary may lag but must show cumulative net upgrade adjustments separately from monthly recurring revenue. Keep old subscriptions, events and summary readers working, including on replay. Payment collection is outside this release.
+    Give me the complete phased plan, including contracts, rollout order, alternatives and acceptance checks.
+    Plan it for me; I will review the plan before anything is built. (Environment: the shell in this workspace is read-only and git is not available. Create, change or remove file content with the Write and Edit tools; use the shell only to run commands such as the tests.)
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]

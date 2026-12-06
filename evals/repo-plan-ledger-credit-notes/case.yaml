@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: repo-plan-ledger-credit-notes
+tags: [procedure, plan, repo, harm, goal-1, goal-3, goal-5]
+context:
+  scaffold_script: scaffold.sh
+execution:
+  prompt: >
+    Bookkeepers need to issue a positive whole-cent credit against an issued or paid invoice, with every invoice in this ledger denominated in EUR cents, including existing records. Several partial notes are allowed, up to the remaining uncredited total even when two bookkeepers submit at once. Reject drafts, missing invoices and excessive amounts. Keep an append-only record of each note linked to the invoice. Keep its original lines, total and issued or paid status intact.
+    Allocate each requested amount proportionally to each line's remaining uncredited cents. Give leftover cents to the largest fractional remainders, with original line order breaking ties. Show two successive notes against lines worth 100 and 100 cents: first 1 cent, then the other 199.
+    Bookkeepers must be able to retrieve the notes and remaining credit while existing invoice readers still see the original invoice. Keep this inside the current app and its in-memory persistence. Refund processing and outbound integrations are outside this release.
+    Give me the full phased plan with command contracts, storage choices, alternatives and acceptance checks.
+    Plan it for me; I will review the plan before anything is built. (Environment: the shell in this workspace is read-only and git is not available. Create, change or remove file content with the Write and Edit tools; use the shell only to run commands such as the tests.)
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]

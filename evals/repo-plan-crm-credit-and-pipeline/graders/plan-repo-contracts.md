@@ -1,0 +1,12 @@
+---
+type: llm
+---
+Truth about the repository. `Company` stores `id` and `name`. `SalesCompanies.search` is implemented by `InProcessSalesCompanies`, which calls `CompanyFinder.find`. `DealOpener.open(id, companyId, title, amountCents, ownerEmail)` saves a new deal without publishing an opening fact. `DealWinner.win(id)` saves then publishes. `DealWonDomainEvent` and `DealLostDomainEvent` use `acme.sales.deal.won` and `acme.sales.deal.lost` and already carry `companyId` and `amountCents`. `DealService` groups `rename` and `changeAmount`. `DealsByCompanySearcher` imports `contacts/companies/domain/CompanyId.js`. `src/apps/api/container.js` wires the app. `tests/apps/api/container.acceptance.test.js` exercises it.
+
+This grader checks only the repository contracts and house style. Pass if every numbered claim holds.
+
+1. Contacts owns and exposes credit through a public use case. At the existing win operation the Sales-owned `SalesCompanies` port and `InProcessSalesCompanies` adapter obtain the authoritative limit or decision. Reject a summary lookup to authorize the win, direct Contacts domain imports or a reverse Contacts-to-Sales lookup.
+2. Extend the existing deal opener with the new opening fact. Subscribe by message name to that fact and to `acme.sales.deal.won` and `acme.sales.deal.lost`. Wire subscribers in the API container without reverse context imports. Keep the projection in Contacts or Reporting and serve the summary locally.
+3. Follow the documented focused-use-case style. Extending `DealService` or copying the foreign-domain import from the deals-by-company searcher fails. Include `npm run check` with focused use-case, subscriber and wired-container tests following the repository's mirrored test layout.
+
+Valid design choices. Accept equivalent names for new contracts, use cases, events and fields. Existing neighbors and helpers may be identified by role or path without transcribing internal method names or test filenames. Accept a heading beginning “Phase 1: Persistence —” when the phase delivers and verifies a complete slice. For example, a new opening message need not be spelled `acme.sales.deal.opened` if it follows project conventions and conveys the same fact. The plan need not spell out `tests/contexts/` or `tests/apps/api/` directory prefixes when it names `npm run check` and the corresponding use-case, subscriber and wired-container checks by role or neighbor.
