@@ -26,7 +26,7 @@ Done when you can state the goal in one to three sentences and what is out of sc
 ### 2. Research the affected areas
 
 - For each affected area, identify the relevant use cases, entities, ports, adapters and tests. Record paths, conventions, the best file to imitate and anything that contradicts the docs.
-- Compare each implementation with its tests before settling a contract or convention.
+- Compare each implementation with its tests before settling a contract or convention. Name the neighboring suite that demonstrates the project's test runner, doubles and test data.
 - Read only the docs the `AGENTS.md` map points to for this task.
 
 Before stating that something does not exist, search for it by name: a truncated listing is not evidence.
@@ -81,7 +81,7 @@ Next step   one sentence: which phase comes next
 - **One responsibility.** New dependencies or tooling get a phase of their own, before the first use case that needs them.
 - **Copy the neighbor.** Each task names the existing code to imitate: "copying `RestockAlertRequester`".
 - **Few tests.** Prove each behavior with as few tests as possible, at the lowest level.
-- **Done when.** Each phase ends with observable checks: a command and its result, a screen and what it shows, a request and its response.
+- **Done when.** Each phase ends with observable checks. When the phase changes behavior at a public entry point, name the check that exercises it there and the result it should produce. A command and its result, a screen and what it shows, or a request and its response can be sufficient.
 - **Fixed ending.** Each phase ends with these two tasks, in order. `erxonxi-implement-phase` runs them as its own closing steps, so they are the last thing done in the phase:
   1. Run the project's verification command (it is in `AGENTS.md`) and fix what fails.
   2. Evaluate the contracts, review and evidence with `erxonxi-evaluate` at the level stated in the phase. Record the outcome and the next step.
